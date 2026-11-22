@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dompet Keluarga - Manajemen Keuangan</title>
+    <title>Dompet Keluarga - Manajemen Keuangan & Dana Mendesak</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -16,15 +16,25 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Poppins', 'sans-serif'],
                     },
                     colors: {
-                        primary: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
+                        gold: {
+                            50: '#fbf8f1',
+                            100: '#f5eedc',
+                            200: '#eadab5',
+                            300: '#dec085',
+                            400: '#d4af37',
+                            500: '#b89225',
+                            600: '#99741b',
+                            700: '#7a5917',
+                            800: '#5e4416',
+                            900: '#3d2c10',
+                        },
+                        obsidian: {
+                            800: '#1c1a16',
+                            900: '#12110e',
+                            950: '#090807',
                         }
                     }
                 }
@@ -32,33 +42,33 @@
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-[#fbf8f1] text-[#1c1a16] dark:bg-[#090807] dark:text-[#f5eedc] font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
     <!-- Navbar -->
-    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30">
+    <header class="bg-white/90 dark:bg-[#12110e]/90 backdrop-blur-md border-b border-[#eadab5] dark:border-[#2e291e] sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-sm">
+                <div class="bg-gradient-to-br from-[#d4af37] to-[#99741b] text-[#090807] p-2 rounded-xl shadow-md shadow-[#d4af37]/25">
                     <i data-lucide="wallet" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white leading-none">Dompet Instan</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Riwayat Catatan Keuangan Keluarga</p>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight text-[#1c1a16] dark:text-[#f5eedc] leading-none">Dompet Keluarga</h1>
+                    <p class="text-xs text-[#7a5917] dark:text-[#b5a47e] mt-1">Pencatatan Real-Time & Google Sheets</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Status Koneksi Sheet -->
-                <button onclick="openSetupModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:opacity-90 transition">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="statusDot"></span>
+                <button onclick="openSetupModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-[#dec085] dark:border-[#3d3522] hover:opacity-90 transition">
+                    <span class="w-2 h-2 rounded-full bg-[#d4af37] animate-pulse" id="statusDot"></span>
                     <span id="statusText" class="hidden sm:inline">Mode Lokal (Klik Atur Sheet)</span>
-                    <span class="sm:hidden">Hubungkan</span>
+                    <span class="sm:hidden">Sheet</span>
                 </button>
 
-                <!-- Toggle Dark Mode -->
-                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" aria-label="Ubah Tema">
-                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
-                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                <!-- Toggle Dark/Light Mode -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-[#7a5917] hover:bg-[#f5eedc] dark:text-[#dec085] dark:hover:bg-[#1c1a16] transition" aria-label="Ubah Tema">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
                 </button>
             </div>
         </div>
@@ -69,33 +79,47 @@
 
         <!-- Ringkasan Saldo 4 Pos Tabungan + Total Pendapatan -->
         <section>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                <h2 class="text-base font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                    <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600 animate-spin-slow"></i>
-                    Ringkasan Saldo Tabungan
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+                <h2 class="text-base font-semibold text-[#3d2c10] dark:text-[#eadab5] flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-[#d4af37] animate-spin-slow"></i>
+                    Ringkasan Saldo Pos Tabungan (Real-Time)
                 </h2>
-                <div class="text-xs text-slate-500 dark:text-slate-400">
-                    Total Keseluruhan Pendapatan: <span id="grandTotalIncome" class="font-bold text-slate-900 dark:text-white text-sm transition-all duration-300">Rp 0</span>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+                    <div class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#12110e] border border-[#eadab5] dark:border-[#2e291e] flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                        <span class="text-[#7a5917] dark:text-[#b5a47e]">Total Pemasukan:</span>
+                        <span id="grandTotalInflow" class="font-bold text-emerald-700 dark:text-emerald-400 transition-all duration-300">Rp 0</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#12110e] border border-[#eadab5] dark:border-[#2e291e] flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400"></i>
+                        <span class="text-[#7a5917] dark:text-[#b5a47e]">Total Pengeluaran:</span>
+                        <span id="grandTotalOutflow" class="font-bold text-rose-600 dark:text-rose-400 transition-all duration-300">Rp 0</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-[#f5eedc] dark:bg-[#1c1a16] border border-[#dec085] dark:border-[#3d3522] flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#99741b] dark:text-[#d4af37]"></i>
+                        <span class="text-[#7a5917] dark:text-[#b5a47e]">Sisa Saldo Bersih:</span>
+                        <span id="grandTotalIncome" class="font-bold text-[#99741b] dark:text-[#d4af37] text-sm transition-all duration-300">Rp 0</span>
+                    </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Pos 1: Tunjangan Anak dan Istri -->
-                <div class="group bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
-                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-blue-500/5 dark:bg-blue-500/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#12110e] rounded-2xl p-5 border border-[#eadab5] dark:border-[#2e291e] shadow-sm hover:shadow-xl hover:shadow-[#d4af37]/10 hover:border-[#d4af37]/50 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-[#d4af37]/10 dark:bg-[#d4af37]/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2.5 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 group-hover:rotate-12 transition-transform duration-300">
+                            <span class="p-2.5 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] group-hover:rotate-12 transition-transform duration-300">
                                 <i data-lucide="users" class="w-5 h-5"></i>
                             </span>
-                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 shadow-sm" id="pctPos1">0%</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] shadow-sm" id="pctPos1">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Keperluan Rumah Tangga</p>
-                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight" id="totalPos1">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#7a5917] dark:text-[#b5a47e]">Tunjangan Anak & Istri</p>
+                        <h3 class="text-xl sm:text-2xl font-bold text-[#1c1a16] dark:text-[#f5eedc] mt-1 tracking-tight" id="totalPos1">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between relative z-10">
-                        <span class="text-[11px] text-slate-400">Simpanan 1</span>
-                        <button type="button" onclick="openDirectWithdrawModal('tunjanganAnakIstri', 'Tunjangan Anak & Istri')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-300 transition flex items-center gap-1 shadow-sm">
+                    <div class="mt-4 pt-3 border-t border-[#f5eedc] dark:border-[#242017] flex items-center justify-between relative z-10">
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b]">Pos Tabungan 1</span>
+                        <button type="button" onclick="openDirectWithdrawModal('tunjanganAnakIstri', 'Tunjangan Anak & Istri')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#242017] dark:hover:bg-[#3d3522] text-[#7a5917] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] transition flex items-center gap-1 shadow-sm">
                             <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
                             <span>Tarik Dana</span>
                         </button>
@@ -103,21 +127,21 @@
                 </div>
 
                 <!-- Pos 2: Nafkah Istri -->
-                <div class="group bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
-                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-rose-500/5 dark:bg-rose-500/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#12110e] rounded-2xl p-5 border border-[#eadab5] dark:border-[#2e291e] shadow-sm hover:shadow-xl hover:shadow-[#d4af37]/10 hover:border-[#d4af37]/50 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-[#b89225]/10 dark:bg-[#b89225]/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2.5 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 group-hover:rotate-12 transition-transform duration-300">
-                                <i data-lucide="heart" class="w-5 h-5 fill-rose-100 dark:fill-rose-900/40"></i>
+                            <span class="p-2.5 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] group-hover:rotate-12 transition-transform duration-300">
+                                <i data-lucide="heart" class="w-5 h-5 fill-[#eadab5] dark:fill-[#3d3522]"></i>
                             </span>
-                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 shadow-sm" id="pctPos2">0%</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] shadow-sm" id="pctPos2">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Nafkah Istri</p>
-                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight" id="totalPos2">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#7a5917] dark:text-[#b5a47e]">Nafkah Istri</p>
+                        <h3 class="text-xl sm:text-2xl font-bold text-[#1c1a16] dark:text-[#f5eedc] mt-1 tracking-tight" id="totalPos2">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between relative z-10">
-                        <span class="text-[11px] text-slate-400">Simpanan 2</span>
-                        <button type="button" onclick="openDirectWithdrawModal('nafkahIstri', 'Nafkah Istri')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-300 transition flex items-center gap-1 shadow-sm">
+                    <div class="mt-4 pt-3 border-t border-[#f5eedc] dark:border-[#242017] flex items-center justify-between relative z-10">
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b]">Pos Tabungan 2</span>
+                        <button type="button" onclick="openDirectWithdrawModal('nafkahIstri', 'Nafkah Istri')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#242017] dark:hover:bg-[#3d3522] text-[#7a5917] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] transition flex items-center gap-1 shadow-sm">
                             <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
                             <span>Tarik Dana</span>
                         </button>
@@ -125,40 +149,40 @@
                 </div>
 
                 <!-- Pos 3: Kebutuhan Perbaikan Kendaraan -->
-                <div class="group bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
-                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-amber-500/5 dark:bg-amber-500/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#12110e] rounded-2xl p-5 border border-[#eadab5] dark:border-[#2e291e] shadow-sm hover:shadow-xl hover:shadow-[#d4af37]/10 hover:border-[#d4af37]/50 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-[#dec085]/10 dark:bg-[#dec085]/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2.5 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 group-hover:rotate-45 transition-transform duration-300">
+                            <span class="p-2.5 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] group-hover:rotate-45 transition-transform duration-300">
                                 <i data-lucide="wrench" class="w-5 h-5"></i>
                             </span>
-                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 shadow-sm" id="pctPos3">0%</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] shadow-sm" id="pctPos3">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perbaikan Kendaraan</p>
-                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight" id="totalPos3">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#7a5917] dark:text-[#b5a47e]">Perbaikan Kendaraan</p>
+                        <h3 class="text-xl sm:text-2xl font-bold text-[#1c1a16] dark:text-[#f5eedc] mt-1 tracking-tight" id="totalPos3">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between relative z-10">
-                        <span class="text-[11px] text-slate-400">Simpanan 3</span>
-                        <span class="text-[11px] text-slate-400 italic">Gunakan Form Bawah</span>
+                    <div class="mt-4 pt-3 border-t border-[#f5eedc] dark:border-[#242017] flex items-center justify-between relative z-10">
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b]">Pos Tabungan 3</span>
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b] italic">Gunakan Form Bawah</span>
                     </div>
                 </div>
 
                 <!-- Pos 4: Dana Mendesak -->
-                <div class="group bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
-                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-emerald-500/5 dark:bg-emerald-500/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#12110e] rounded-2xl p-5 border border-[#eadab5] dark:border-[#2e291e] shadow-sm hover:shadow-xl hover:shadow-[#d4af37]/10 hover:border-[#d4af37]/50 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-[#99741b]/10 dark:bg-[#99741b]/10 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+                            <span class="p-2.5 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] group-hover:scale-110 transition-transform duration-300">
                                 <i data-lucide="shield-check" class="w-5 h-5"></i>
                             </span>
-                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shadow-sm" id="pctPos4">0%</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-transparent dark:border-[#3d3522] shadow-sm" id="pctPos4">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Dana Mendesak</p>
-                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight" id="totalPos4">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#7a5917] dark:text-[#b5a47e]">Dana Mendesak</p>
+                        <h3 class="text-xl sm:text-2xl font-bold text-[#1c1a16] dark:text-[#f5eedc] mt-1 tracking-tight" id="totalPos4">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between relative z-10">
-                        <span class="text-[11px] text-slate-400">Simpanan 4</span>
-                        <span class="text-[11px] text-slate-400 italic">Gunakan Form Bawah</span>
+                    <div class="mt-4 pt-3 border-t border-[#f5eedc] dark:border-[#242017] flex items-center justify-between relative z-10">
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b]">Pos Tabungan 4</span>
+                        <span class="text-[11px] text-[#99741b] dark:text-[#8c7d5b] italic">Gunakan Form Bawah</span>
                     </div>
                 </div>
             </div>
@@ -168,47 +192,47 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
             <!-- Kolom Kiri: Tombol Aksi & Form Pencatatan Harian / Penarikan Saldo -->
-            <section class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 sm:p-6 transition-all duration-300">
+            <section class="lg:col-span-5 bg-white dark:bg-[#12110e] rounded-2xl border border-[#eadab5] dark:border-[#2e291e] shadow-sm p-5 sm:p-6 transition-all duration-300">
                 <!-- Navigasi Tab Pemasukan vs Penarikan (Default Tertutup) -->
-                <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/70">
-                    <button type="button" onclick="switchFormTab('income')" id="tabBtnIncome" class="py-2.5 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-all duration-200 flex items-center justify-center gap-1.5 group">
-                        <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600 group-hover:rotate-90 transition-transform duration-300"></i>
+                <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#f5eedc] dark:bg-[#090807] border border-transparent dark:border-[#242017]">
+                    <button type="button" onclick="switchFormTab('income')" id="tabBtnIncome" class="py-2.5 px-3 rounded-lg text-xs font-medium text-[#5e4416] dark:text-[#dec085] hover:bg-white/60 dark:hover:bg-[#1c1a16] transition-all duration-200 flex items-center justify-center gap-1.5 group">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-[#b89225] dark:text-[#d4af37] group-hover:rotate-90 transition-transform duration-300"></i>
                         <span>Catat Pemasukan</span>
                     </button>
-                    <button type="button" onclick="switchFormTab('withdraw')" id="tabBtnWithdraw" class="py-2.5 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-all duration-200 flex items-center justify-center gap-1.5 group">
-                        <i data-lucide="minus-circle" class="w-4 h-4 text-rose-500 group-hover:rotate-180 transition-transform duration-300"></i>
+                    <button type="button" onclick="switchFormTab('withdraw')" id="tabBtnWithdraw" class="py-2.5 px-3 rounded-lg text-xs font-medium text-[#5e4416] dark:text-[#dec085] hover:bg-white/60 dark:hover:bg-[#1c1a16] transition-all duration-200 flex items-center justify-center gap-1.5 group">
+                        <i data-lucide="minus-circle" class="w-4 h-4 text-[#99741b] dark:text-[#dec085] group-hover:rotate-180 transition-transform duration-300"></i>
                         <span>Tarik / Pakai Saldo</span>
                     </button>
                 </div>
 
                 <!-- Petunjuk Awal Saat Form Belum Dibuka -->
-                <div id="formPlaceholder" class="mt-4 py-8 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center animate-pulse">
-                    <div class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                <div id="formPlaceholder" class="mt-4 py-8 px-4 rounded-xl border border-dashed border-[#dec085] dark:border-[#3d3522] text-center animate-pulse">
+                    <div class="w-10 h-10 rounded-full bg-[#f5eedc] dark:bg-[#1c1a16] text-[#d4af37] flex items-center justify-center mx-auto mb-2">
                         <i data-lucide="mouse-pointer-click" class="w-5 h-5"></i>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                        Klik tombol <strong class="text-emerald-600 dark:text-emerald-400">Catat Pemasukan</strong> atau <strong class="text-rose-600 dark:text-rose-400">Tarik / Pakai Saldo</strong> di atas untuk membuka formulir.
+                    <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">
+                        Klik tombol <strong class="text-[#99741b] dark:text-[#d4af37]">Catat Pemasukan</strong> atau <strong class="text-[#7a5917] dark:text-[#dec085]">Tarik / Pakai Saldo</strong> di atas untuk membuka formulir.
                     </p>
                 </div>
 
                 <!-- PANEL 1: FORM PEMASUKAN HARIAN -->
-                <div id="panelIncome" class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-700 animate-slide-down">
+                <div id="panelIncome" class="hidden mt-5 pt-5 border-t border-[#eadab5] dark:border-[#2e291e] animate-slide-down">
                     <div class="flex items-start justify-between gap-2 mb-5">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50">
+                            <div class="p-2 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37]">
                                 <i data-lucide="wallet-cards" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Catat Pendapatan Harian</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi otomatis ke 4 pos tabungan</p>
+                                <h2 class="text-base font-bold text-[#1c1a16] dark:text-[#f5eedc]">Catat Pendapatan Harian</h2>
+                                <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Distribusi otomatis ke 4 pos tabungan</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="autoDistribute()" title="Bagi Otomatis Proporsional" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 transition flex items-center gap-1 group">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 group-hover:rotate-12 transition-transform"></i>
+                            <button type="button" onclick="autoDistribute()" title="Bagi Otomatis Proporsional" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#7a5917] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] transition flex items-center gap-1 group">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#d4af37] group-hover:rotate-12 transition-transform"></i>
                                 <span>Bagi Otomatis</span>
                             </button>
-                            <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 transition flex items-center gap-1">
+                            <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#7a5917] dark:text-[#dec085] transition flex items-center gap-1">
                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                 <span>Tutup</span>
                             </button>
@@ -219,96 +243,96 @@
                         <!-- Tanggal & Catatan -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> Tanggal
+                                <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#99741b] dark:text-[#b5a47e]"></i> Tanggal
                                 </label>
-                                <input type="date" id="inputDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                                <input type="date" id="inputDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400"></i> Keterangan
+                                <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1 flex items-center gap-1">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#99741b] dark:text-[#b5a47e]"></i> Keterangan
                                 </label>
-                                <input type="text" id="inputNote" placeholder="Contoh: Gaji / Usaha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                                <input type="text" id="inputNote" placeholder="Contoh: Gaji / Usaha" class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] outline-none transition">
                             </div>
                         </div>
 
                         <!-- Total Pendapatan Perhari -->
-                        <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 shadow-inner">
-                            <label class="block text-xs font-semibold text-emerald-800 dark:text-emerald-300 mb-1.5 flex items-center gap-1.5">
-                                <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Jumlah Pendapatan Hari Ini (IDR)
+                        <div class="p-4 rounded-xl bg-[#fbf8f1] dark:bg-[#181611] border border-[#dec085] dark:border-[#3d3522] shadow-inner">
+                            <label class="block text-xs font-semibold text-[#7a5917] dark:text-[#d4af37] mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="banknote" class="w-4 h-4 text-[#d4af37]"></i> Jumlah Pendapatan Hari Ini (IDR)
                             </label>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-emerald-700 dark:text-emerald-400">Rp</span>
-                                <input type="text" inputmode="numeric" id="inputTotalIncome" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#99741b] dark:text-[#d4af37]">Rp</span>
+                                <input type="text" inputmode="numeric" id="inputTotalIncome" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#dec085] dark:border-[#4d4229] bg-white dark:bg-[#090807] text-base font-bold text-[#1c1a16] dark:text-[#f5eedc] focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                             </div>
                         </div>
 
-                        <div class="border-t border-slate-200 dark:border-slate-700 pt-3">
+                        <div class="border-t border-[#eadab5] dark:border-[#2e291e] pt-3">
                             <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                    <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-600"></i> Pembagian 4 Pos Tabungan
+                                <span class="text-xs font-semibold uppercase tracking-wider text-[#7a5917] dark:text-[#b5a47e] flex items-center gap-1.5">
+                                    <i data-lucide="layers" class="w-3.5 h-3.5 text-[#d4af37]"></i> Pembagian 4 Pos Tabungan
                                 </span>
-                                <span id="remainingIndicator" class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-sm">Sisa: Rp 0</span>
+                                <span id="remainingIndicator" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[#f5eedc] dark:bg-[#1c1a16] text-[#5e4416] dark:text-[#dec085] shadow-sm">Sisa: Rp 0</span>
                             </div>
 
                             <div class="space-y-3">
                                 <!-- 1. Tunjangan Anak dan Istri -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-blue-500"></i> 1. Tunjangan Anak dan Istri</span>
-                                        <span class="text-slate-400 text-[11px]">Saran: 40%</span>
+                                    <label class="flex justify-between text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">
+                                        <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-[#d4af37]"></i> 1. Tunjangan Anak dan Istri</span>
+                                        <span class="text-[#99741b] dark:text-[#8c7d5b] text-[11px]">Saran: 40%</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-slate-400">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos1" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-[#99741b] dark:text-[#8c7d5b]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos1" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#090807] text-sm font-semibold focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 2. Nafkah Istri -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        <span class="flex items-center gap-1.5"><i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i> 2. Nafkah Istri</span>
-                                        <span class="text-slate-400 text-[11px]">Saran: 25%</span>
+                                    <label class="flex justify-between text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">
+                                        <span class="flex items-center gap-1.5"><i data-lucide="heart" class="w-3.5 h-3.5 text-[#d4af37]"></i> 2. Nafkah Istri</span>
+                                        <span class="text-[#99741b] dark:text-[#8c7d5b] text-[11px]">Saran: 25%</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-slate-400">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos2" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-2 focus:ring-rose-500 outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-[#99741b] dark:text-[#8c7d5b]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos2" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#090807] text-sm font-semibold focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 3. Kebutuhan Perbaikan Kendaraan -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        <span class="flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5 text-amber-500"></i> 3. Kebutuhan Perbaikan Kendaraan</span>
-                                        <span class="text-slate-400 text-[11px]">Saran: 15%</span>
+                                    <label class="flex justify-between text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">
+                                        <span class="flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5 text-[#d4af37]"></i> 3. Kebutuhan Perbaikan Kendaraan</span>
+                                        <span class="text-[#99741b] dark:text-[#8c7d5b] text-[11px]">Saran: 15%</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-slate-400">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos3" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-[#99741b] dark:text-[#8c7d5b]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos3" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#090807] text-sm font-semibold focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 4. Dana Mendesak -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> 4. Dana Mendesak</span>
-                                        <span class="text-slate-400 text-[11px]">Saran: 20%</span>
+                                    <label class="flex justify-between text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">
+                                        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#d4af37]"></i> 4. Dana Mendesak</span>
+                                        <span class="text-[#99741b] dark:text-[#8c7d5b] text-[11px]">Saran: 20%</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-slate-400">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos4" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-semibold text-[#99741b] dark:text-[#8c7d5b]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos4" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#090807] text-sm font-semibold focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Pesan Validasi / Peringatan Selisih -->
-                        <div id="allocationAlert" class="hidden p-3 rounded-xl text-xs bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-2">
-                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <div id="allocationAlert" class="hidden p-3 rounded-xl text-xs bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-[#dec085] dark:border-[#3d3522] flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-[#d4af37]"></i>
                             <span>Total pembagian 4 pos belum sama dengan jumlah pendapatan hari ini.</span>
                         </div>
 
-                        <button type="submit" id="submitBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 group">
+                        <button type="submit" id="submitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] active:scale-[0.99] text-[#090807] font-bold text-sm shadow-md shadow-[#d4af37]/25 hover:shadow-lg transition-all flex items-center justify-center gap-2 group">
                             <i data-lucide="save" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
                             <span>Simpan Pemasukan ke Database</span>
                         </button>
@@ -316,18 +340,18 @@
                 </div>
 
                 <!-- PANEL 2: FORM PENARIKAN / PENGURANGAN SALDO -->
-                <div id="panelWithdraw" class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-700 animate-slide-down">
+                <div id="panelWithdraw" class="hidden mt-5 pt-5 border-t border-[#eadab5] dark:border-[#2e291e] animate-slide-down">
                     <div class="flex items-start justify-between gap-2 mb-5">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/50">
+                            <div class="p-2 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37]">
                                 <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Penarikan / Penggunaan Saldo</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Kurangi saldo dari pos tabungan terpilih</p>
+                                <h2 class="text-base font-bold text-[#1c1a16] dark:text-[#f5eedc]">Penarikan / Penggunaan Saldo</h2>
+                                <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Kurangi saldo dari pos tabungan terpilih</p>
                             </div>
                         </div>
-                        <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="shrink-0 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 transition flex items-center gap-1">
+                        <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="shrink-0 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#7a5917] dark:text-[#dec085] transition flex items-center gap-1">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                             <span>Tutup</span>
                         </button>
@@ -337,54 +361,54 @@
                         <!-- Tanggal & Keperluan -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> Tanggal
+                                <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#99741b] dark:text-[#b5a47e]"></i> Tanggal
                                 </label>
-                                <input type="date" id="withdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition">
+                                <input type="date" id="withdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400"></i> Keperluan
+                                <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1 flex items-center gap-1">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#99741b] dark:text-[#b5a47e]"></i> Keperluan
                                 </label>
-                                <input type="text" id="withdrawNote" placeholder="Contoh: Servis Motor / Berobat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition">
+                                <input type="text" id="withdrawNote" placeholder="Contoh: Servis Motor / Berobat" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] outline-none transition">
                             </div>
                         </div>
 
                         <!-- Pilih Pos Sumber Dana -->
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1">
-                                <i data-lucide="folder-output" class="w-3.5 h-3.5 text-rose-500"></i> Ambil Dari Pos Tabungan
+                            <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1.5 flex items-center gap-1">
+                                <i data-lucide="folder-output" class="w-3.5 h-3.5 text-[#d4af37]"></i> Ambil Dari Pos Tabungan
                             </label>
-                            <select id="withdrawCategory" onchange="updateAvailableBalancePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-medium focus:ring-2 focus:ring-rose-500 outline-none transition">
+                            <select id="withdrawCategory" onchange="updateAvailableBalancePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm font-medium focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                                 <option value="tunjanganAnakIstri">1. Tunjangan Anak dan Istri</option>
                                 <option value="nafkahIstri">2. Nafkah Istri</option>
                                 <option value="perbaikanKendaraan">3. Kebutuhan Perbaikan Kendaraan</option>
                                 <option value="danaMendesak" selected>4. Dana Mendesak</option>
                             </select>
-                            <div class="mt-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 text-xs">
-                                <span class="text-slate-500 dark:text-slate-400">Saldo Tersedia di Pos Ini:</span>
-                                <span id="availablePosBalance" class="font-bold text-slate-900 dark:text-white">Rp 0</span>
+                            <div class="mt-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#f5eedc] dark:bg-[#090807] border border-transparent dark:border-[#242017] text-xs">
+                                <span class="text-[#7a5917] dark:text-[#b5a47e]">Saldo Tersedia di Pos Ini:</span>
+                                <span id="availablePosBalance" class="font-bold text-[#1c1a16] dark:text-[#d4af37]">Rp 0</span>
                             </div>
                         </div>
 
                         <!-- Nominal Penarikan -->
-                        <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 shadow-inner">
-                            <label class="block text-xs font-semibold text-rose-800 dark:text-rose-300 mb-1.5 flex items-center gap-1.5">
-                                <i data-lucide="coins" class="w-4 h-4 text-rose-600"></i> Nominal Saldo yang Ditarik (IDR)
+                        <div class="p-4 rounded-xl bg-[#fbf8f1] dark:bg-[#181611] border border-[#dec085] dark:border-[#3d3522] shadow-inner">
+                            <label class="block text-xs font-semibold text-[#7a5917] dark:text-[#dec085] mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="coins" class="w-4 h-4 text-[#d4af37]"></i> Nominal Saldo yang Ditarik (IDR)
                             </label>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-rose-700 dark:text-rose-400">Rp</span>
-                                <input type="text" inputmode="numeric" id="withdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 outline-none transition">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#99741b] dark:text-[#d4af37]">Rp</span>
+                                <input type="text" inputmode="numeric" id="withdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#dec085] dark:border-[#4d4229] bg-white dark:bg-[#090807] text-base font-bold text-[#1c1a16] dark:text-[#f5eedc] focus:ring-2 focus:ring-[#d4af37] outline-none transition">
                             </div>
                         </div>
 
                         <!-- Peringatan Jika Melebihi Saldo Pos -->
-                        <div id="withdrawAlert" class="hidden p-3 rounded-xl text-xs bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-2">
-                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                        <div id="withdrawAlert" class="hidden p-3 rounded-xl text-xs bg-amber-950/40 text-amber-300 border border-amber-700/50 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-400"></i>
                             <span>Perhatian: Nominal penarikan melebihi saldo tersedia pada pos ini (saldo akan menjadi minus).</span>
                         </div>
 
-                        <button type="submit" id="withdrawSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-rose-600/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 group">
+                        <button type="submit" id="withdrawSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-[#1c1a16] hover:bg-[#2e291e] dark:bg-[#242017] dark:hover:bg-[#3d3522] border border-[#d4af37]/50 active:scale-[0.99] text-[#f5eedc] dark:text-[#d4af37] font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 group">
                             <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                             <span>Catat Penarikan & Kurangi Saldo</span>
                         </button>
@@ -393,38 +417,38 @@
             </section>
 
             <!-- Kolom Kanan: Tabel Riwayat Real-Time -->
-            <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col">
-                <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-700 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <section class="lg:col-span-7 bg-white dark:bg-[#12110e] rounded-2xl border border-[#eadab5] dark:border-[#2e291e] shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 sm:p-6 border-b border-[#eadab5] dark:border-[#2e291e] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30">
+                        <div class="p-2.5 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522]">
                             <i data-lucide="history" class="w-5 h-5"></i>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Riwayat Pencatatan Real-Time</h2>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Live
+                                <h2 class="text-base sm:text-lg font-bold text-[#1c1a16] dark:text-[#f5eedc]">Riwayat Pencatatan Real-Time</h2>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#d4af37] animate-ping"></span> Live
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Sinkronisasi instan dengan Google Sheets</p>
+                            <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Sinkronisasi instan dengan Google Sheets</p>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="filterTypeSelect" onchange="renderAll()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 outline-none transition cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600">
+                        <select id="filterTypeSelect" onchange="renderAll()" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#f5eedc] dark:bg-[#1c1a16] text-[#3d2c10] dark:text-[#eadab5] border border-[#dec085] dark:border-[#3d3522] outline-none transition cursor-pointer hover:bg-[#eadab5] dark:hover:bg-[#2e291e]">
                             <option value="all">Semua Transaksi</option>
                             <option value="income">Pemasukan (+)</option>
                             <option value="withdraw">Penarikan (-)</option>
                         </select>
-                        <button onclick="syncFromGoogleSheet(true)" id="syncNowBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition flex items-center gap-1.5 group" title="Tarik data terbaru dari Google Sheet">
+                        <button onclick="syncFromGoogleSheet(true)" id="syncNowBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#7a5917] dark:text-[#dec085] border border-[#dec085] dark:border-[#3d3522] transition flex items-center gap-1.5 group" title="Tarik data terbaru dari Google Sheet">
                             <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500"></i>
                             <span class="hidden sm:inline">Sinkronkan</span>
                         </button>
-                        <button onclick="exportToCSV()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 group">
+                        <button onclick="exportToCSV()" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#3d2c10] dark:text-[#eadab5] border border-transparent dark:border-[#2e291e] transition flex items-center gap-1.5 group">
                             <i data-lucide="download" class="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform"></i>
                             <span class="hidden sm:inline">Unduh CSV</span>
                         </button>
-                        <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1.5 shadow-sm">
+                        <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] text-[#090807] transition flex items-center gap-1.5 shadow-sm">
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                             <span>Hubungkan Sheet</span>
                         </button>
@@ -435,7 +459,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <tr class="bg-[#fbf8f1] dark:bg-[#090807]/80 border-b border-[#eadab5] dark:border-[#2e291e] text-[11px] font-semibold uppercase tracking-wider text-[#7a5917] dark:text-[#b5a47e]">
                                 <th class="py-3.5 px-4">Tanggal & Ket</th>
                                 <th class="py-3.5 px-4 text-right">Mutasi Total</th>
                                 <th class="py-3.5 px-4 text-right">Tunj. Anak & Istri</th>
@@ -446,7 +470,7 @@
                                 <th class="py-3.5 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="recordsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                        <tbody id="recordsTableBody" class="divide-y divide-[#f5eedc] dark:divide-[#242017] text-sm">
                             <!-- Baris data dirender via JavaScript -->
                         </tbody>
                     </table>
@@ -454,11 +478,11 @@
 
                 <!-- Empty State -->
                 <div id="emptyState" class="hidden py-12 px-4 text-center animate-fade-in">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 mx-auto flex items-center justify-center mb-3 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f5eedc] dark:bg-[#1c1a16] text-[#d4af37] border border-transparent dark:border-[#3d3522] mx-auto flex items-center justify-center mb-3 shadow-sm">
                         <i data-lucide="inbox" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Belum ada catatan keuangan</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">Mulai isi jumlah pendapatan harian Anda di formulir sebelah kiri untuk melihat pembagian tabungan secara real-time.</p>
+                    <h3 class="text-sm font-semibold text-[#1c1a16] dark:text-[#f5eedc]">Belum ada catatan keuangan</h3>
+                    <p class="text-xs text-[#7a5917] dark:text-[#b5a47e] mt-1 max-w-xs mx-auto">Mulai isi jumlah pendapatan harian Anda di formulir sebelah kiri untuk melihat pembagian tabungan secara real-time.</p>
                 </div>
             </section>
         </div>
@@ -468,44 +492,44 @@
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Modal Pengaturan Integrasi Google Sheets -->
-    <div id="setupModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-8">
-            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+    <div id="setupModal" class="fixed inset-0 z-50 hidden bg-[#090807]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-[#12110e] rounded-2xl max-w-2xl w-full border border-[#eadab5] dark:border-[#3d3522] shadow-2xl overflow-hidden my-8">
+            <div class="p-5 sm:p-6 border-b border-[#eadab5] dark:border-[#2e291e] flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                    <div class="p-2 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37]">
                         <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Integrasi Database Google Sheets</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Simpan data otomatis ke Google Spreadsheet pribadi Anda</p>
+                        <h3 class="font-bold text-base sm:text-lg text-[#1c1a16] dark:text-[#f5eedc]">Integrasi Database Google Sheets</h3>
+                        <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Simpan data otomatis ke Google Spreadsheet pribadi Anda</p>
                     </div>
                 </div>
-                <button onclick="closeSetupModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                <button onclick="closeSetupModal()" class="p-2 rounded-xl text-[#99741b] hover:bg-[#f5eedc] dark:text-[#b5a47e] dark:hover:bg-[#1c1a16] transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
                 <!-- Input URL Webhook -->
-                <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <div class="bg-[#fbf8f1] dark:bg-[#090807] p-4 rounded-xl border border-[#eadab5] dark:border-[#2e291e] space-y-3">
+                    <label class="block text-xs font-semibold text-[#3d2c10] dark:text-[#eadab5]">
                         URL Web App Google Apps Script Anda:
                     </label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-grow px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
-                        <button onclick="saveWebhookUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition whitespace-nowrap">
+                        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-grow px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#12110e] text-xs focus:ring-2 focus:ring-[#d4af37] outline-none">
+                        <button onclick="saveWebhookUrl()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] text-[#090807] font-bold text-xs transition whitespace-nowrap">
                             Simpan URL
                         </button>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p class="text-[11px] text-[#7a5917] dark:text-[#b5a47e]">
                         * Jika dikosongkan, aplikasi tetap berjalan lancar dan menyimpan data sementara di sesi browser Anda.
                     </p>
                 </div>
 
                 <!-- Panduan Langkah Demi Langkah -->
                 <div class="space-y-3">
-                    <h4 class="font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wider">Cara Menghubungkan ke Google Sheet (3 Menit):</h4>
-                    <ol class="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <h4 class="font-semibold text-[#1c1a16] dark:text-[#d4af37] text-xs uppercase tracking-wider">Cara Menghubungkan ke Google Sheet (3 Menit):</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-xs text-[#5e4416] dark:text-[#dec085] leading-relaxed">
                         <li>Buka <strong>Google Sheets</strong> baru di akun Google Anda, beri nama misalnya <em>"Keuangan Rumah Tangga"</em>.</li>
                         <li>Pada menu atas, klik <strong>Ekstensi (Extensions)</strong> &rarr; <strong>Apps Script</strong>.</li>
                         <li>Hapus semua kode yang ada di editor, lalu salin dan tempel kode di bawah ini:</li>
@@ -513,11 +537,11 @@
 
                     <!-- Kode Apps Script -->
                     <div class="relative">
-                        <button onclick="copyAppsScript()" class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-medium flex items-center gap-1.5 transition">
+                        <button onclick="copyAppsScript()" class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-[#2e291e] hover:bg-[#3d3522] text-[#d4af37] border border-[#4d4229] text-[11px] font-medium flex items-center gap-1.5 transition">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span id="copyBtnText">Salin Kode</span>
                         </button>
-                        <pre id="appsScriptCode" class="p-4 pt-10 rounded-xl bg-slate-900 text-emerald-400 text-[11px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+                        <pre id="appsScriptCode" class="p-4 pt-10 rounded-xl bg-[#090807] border border-[#2e291e] text-[#dec085] text-[11px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getActiveSheet();
   var payload = JSON.parse(e.postData.contents);
@@ -566,8 +590,8 @@
     ];
     sheet.appendRow(headers);
     var headerRange = sheet.getRange(1, 1, 1, headers.length);
-    headerRange.setBackground("#059669");
-    headerRange.setFontColor("#ffffff");
+    headerRange.setBackground("#12110e");
+    headerRange.setFontColor("#d4af37");
     headerRange.setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
@@ -599,6 +623,8 @@ function doGet(e) {
 
   var summary = {
     totalPendapatan: 0,
+    totalPemasukan: 0,
+    totalPengeluaran: 0,
     tunjanganAnakIstri: 0,
     nafkahIstri: 0,
     perbaikanKendaraan: 0,
@@ -627,6 +653,11 @@ function doGet(e) {
     var t4 = Number(rows[i][6]) || 0;
 
     summary.totalPendapatan += p;
+    if (p >= 0) {
+      summary.totalPemasukan += p;
+    } else {
+      summary.totalPengeluaran += Math.abs(p);
+    }
     summary.tunjanganAnakIstri += t1;
     summary.nafkahIstri += t2;
     summary.perbaikanKendaraan += t3;
@@ -652,7 +683,7 @@ function doGet(e) {
 }</pre>
                     </div>
 
-                    <ol start="4" class="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <ol start="4" class="list-decimal list-inside space-y-2 text-xs text-[#5e4416] dark:text-[#dec085] leading-relaxed">
                         <li>Klik ikon <strong>Simpan (Save)</strong>, lalu klik tombol biru <strong>Terapkan (Deploy)</strong> &rarr; <strong>Deployment baru (New deployment)</strong>.</li>
                         <li>Pilih jenis: <strong>Aplikasi Web (Web app)</strong>.</li>
                         <li>Pada bagian <em>"Yang memiliki akses (Who has access)"</em>, ubah menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong> dan izinkan akses akun Google Anda.</li>
@@ -661,8 +692,8 @@ function doGet(e) {
                 </div>
             </div>
 
-            <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex justify-end">
-                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-medium text-xs transition">
+            <div class="p-4 bg-[#fbf8f1] dark:bg-[#090807] border-t border-[#eadab5] dark:border-[#2e291e] flex justify-end">
+                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#3d2c10] dark:text-[#eadab5] font-medium text-xs transition">
                     Tutup Jendela
                 </button>
             </div>
@@ -670,19 +701,19 @@ function doGet(e) {
     </div>
 
     <!-- Modal Konfirmasi Hapus -->
-    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full border border-slate-200 dark:border-slate-700 shadow-xl p-5 space-y-4">
-            <div class="flex items-center gap-3 text-rose-600">
-                <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/30">
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-[#090807]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#12110e] rounded-2xl max-w-sm w-full border border-[#eadab5] dark:border-[#3d3522] shadow-xl p-5 space-y-4">
+            <div class="flex items-center gap-3 text-rose-500">
+                <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
                     <i data-lucide="trash-2" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-bold text-base text-slate-900 dark:text-white">Hapus Catatan Ini?</h3>
+                <h3 class="font-bold text-base text-[#1c1a16] dark:text-[#f5eedc]">Hapus Catatan Ini?</h3>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p class="text-xs text-[#5e4416] dark:text-[#dec085] leading-relaxed">
                 Catatan ini akan dihapus permanen dari website dan baris yang sesuai di <strong>Google Sheet</strong> Anda. Saldo ringkasan akan otomatis disesuaikan kembali.
             </p>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#3d2c10] dark:text-[#eadab5] transition">
                     Batal
                 </button>
                 <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5">
@@ -693,19 +724,19 @@ function doGet(e) {
     </div>
 
     <!-- Modal Tarik Dana Langsung (Tunjangan Anak & Istri / Nafkah Istri) -->
-    <div id="directWithdrawModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden p-6 space-y-4 animate-slide-down">
+    <div id="directWithdrawModal" class="fixed inset-0 z-50 hidden bg-[#090807]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#12110e] rounded-2xl max-w-md w-full border border-[#eadab5] dark:border-[#3d3522] shadow-2xl overflow-hidden p-6 space-y-4 animate-slide-down">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/50">
+                    <div class="p-2 rounded-xl bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37]">
                         <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white" id="modalTitleCategory">Tarik Dana</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Pengurangan saldo pos tabungan</p>
+                        <h3 class="font-bold text-base text-[#1c1a16] dark:text-[#f5eedc]" id="modalTitleCategory">Tarik Dana</h3>
+                        <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Pengurangan saldo pos tabungan</p>
                     </div>
                 </div>
-                <button onclick="closeDirectWithdrawModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                <button onclick="closeDirectWithdrawModal()" class="p-1.5 rounded-xl text-[#99741b] hover:bg-[#f5eedc] dark:text-[#b5a47e] dark:hover:bg-[#1c1a16] transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -714,33 +745,33 @@ function doGet(e) {
                 <input type="hidden" id="directWithdrawCategoryKey">
                 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal</label>
-                    <input type="date" id="directWithdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                    <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">Tanggal</label>
+                    <input type="date" id="directWithdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Keterangan / Keperluan</label>
-                    <input type="text" id="directWithdrawNote" placeholder="Contoh: Belanja Bulanan / Keperluan Anak" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                    <label class="block text-xs font-medium text-[#3d2c10] dark:text-[#eadab5] mb-1">Keterangan / Keperluan</label>
+                    <input type="text" id="directWithdrawNote" placeholder="Contoh: Belanja Bulanan / Keperluan Anak" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-[#fbf8f1] dark:bg-[#090807] text-sm focus:ring-2 focus:ring-[#d4af37] outline-none">
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900/60 flex items-center justify-between text-xs">
-                    <span class="text-slate-500 dark:text-slate-400">Saldo Tersedia:</span>
-                    <span id="directAvailableBalance" class="font-bold text-slate-900 dark:text-white">Rp 0</span>
+                <div class="p-3.5 rounded-xl bg-[#f5eedc] dark:bg-[#090807] border border-transparent dark:border-[#242017] flex items-center justify-between text-xs">
+                    <span class="text-[#7a5917] dark:text-[#b5a47e]">Saldo Tersedia:</span>
+                    <span id="directAvailableBalance" class="font-bold text-[#1c1a16] dark:text-[#d4af37]">Rp 0</span>
                 </div>
 
-                <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
-                    <label class="block text-xs font-semibold text-rose-800 dark:text-rose-300 mb-1.5">Jumlah Penarikan (IDR)</label>
+                <div class="p-4 rounded-xl bg-[#fbf8f1] dark:bg-[#181611] border border-[#dec085] dark:border-[#3d3522]">
+                    <label class="block text-xs font-semibold text-[#7a5917] dark:text-[#dec085] mb-1.5">Jumlah Penarikan (IDR)</label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-rose-700">Rp</span>
-                        <input type="text" inputmode="numeric" id="directWithdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 outline-none">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#d4af37]">Rp</span>
+                        <input type="text" inputmode="numeric" id="directWithdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#dec085] dark:border-[#4d4229] bg-white dark:bg-[#090807] text-base font-bold text-[#1c1a16] dark:text-[#f5eedc] focus:ring-2 focus:ring-[#d4af37] outline-none">
                     </div>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeDirectWithdrawModal()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition">
+                    <button type="button" onclick="closeDirectWithdrawModal()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-[#f5eedc] hover:bg-[#eadab5] dark:bg-[#1c1a16] dark:hover:bg-[#2e291e] text-[#3d2c10] dark:text-[#eadab5] transition">
                         Batal
                     </button>
-                    <button type="submit" id="directWithdrawSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5">
+                    <button type="submit" id="directWithdrawSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] text-[#090807] transition flex items-center gap-1.5">
                         <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
                         <span>Konfirmasi Tarik</span>
                     </button>
@@ -815,19 +846,19 @@ function doGet(e) {
 
             if (remaining === 0 && total > 0) {
                 indicator.textContent = 'Pas (100% Terbagi)';
-                indicator.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 shadow-sm';
+                indicator.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-[#f5eedc] dark:bg-[#1c1a16] text-[#99741b] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] shadow-sm';
                 alertBox.classList.add('hidden');
             } else if (remaining > 0) {
                 indicator.textContent = `Sisa: ${formatIDR(remaining)}`;
-                indicator.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 shadow-sm';
+                indicator.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 shadow-sm';
                 if (allocated > 0) alertBox.classList.remove('hidden');
             } else if (remaining < 0) {
                 indicator.textContent = `Lebih: ${formatIDR(Math.abs(remaining))}`;
-                indicator.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 shadow-sm';
+                indicator.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300 shadow-sm';
                 alertBox.classList.add('hidden');
             } else {
                 indicator.textContent = 'Sisa: Rp 0';
-                indicator.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+                indicator.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-[#f5eedc] dark:bg-[#1c1a16] text-[#5e4416] dark:text-[#dec085]';
                 alertBox.classList.add('hidden');
             }
         }
@@ -858,8 +889,17 @@ function doGet(e) {
         // Hitung Saldo Saat Ini untuk Setiap Pos
         function getCurrentBalances() {
             if (sheetSummary && googleSheetWebhookUrl) {
+                const inflow = sheetSummary.totalPemasukan !== undefined
+                    ? Number(sheetSummary.totalPemasukan) || 0
+                    : records.reduce((sum, r) => sum + ((Number(r.pendapatan) || 0) > 0 ? Number(r.pendapatan) : 0), 0);
+                const outflow = sheetSummary.totalPengeluaran !== undefined
+                    ? Number(sheetSummary.totalPengeluaran) || 0
+                    : records.reduce((sum, r) => sum + ((Number(r.pendapatan) || 0) < 0 ? Math.abs(Number(r.pendapatan)) : 0), 0);
+
                 return {
                     totalIncome: Number(sheetSummary.totalPendapatan) || 0,
+                    totalInflow: inflow,
+                    totalOutflow: outflow,
                     pos1: Number(sheetSummary.tunjanganAnakIstri) || 0,
                     pos2: Number(sheetSummary.nafkahIstri) || 0,
                     pos3: Number(sheetSummary.perbaikanKendaraan) || 0,
@@ -867,13 +907,19 @@ function doGet(e) {
                 };
             }
             return records.reduce((acc, item) => {
-                acc.totalIncome += Number(item.pendapatan) || 0;
+                const val = Number(item.pendapatan) || 0;
+                acc.totalIncome += val;
+                if (val >= 0) {
+                    acc.totalInflow += val;
+                } else {
+                    acc.totalOutflow += Math.abs(val);
+                }
                 acc.pos1 += Number(item.tunjanganAnakIstri) || 0;
                 acc.pos2 += Number(item.nafkahIstri) || 0;
                 acc.pos3 += Number(item.perbaikanKendaraan) || 0;
                 acc.pos4 += Number(item.danaMendesak) || 0;
                 return acc;
-            }, { totalIncome: 0, pos1: 0, pos2: 0, pos3: 0, pos4: 0 });
+            }, { totalIncome: 0, totalInflow: 0, totalOutflow: 0, pos1: 0, pos2: 0, pos3: 0, pos4: 0 });
         }
 
         // Pratinjau Saldo Tersedia di Form Penarikan
@@ -917,13 +963,13 @@ function doGet(e) {
             if (tab === 'income') {
                 panelIncome.classList.remove('hidden');
                 panelWithdraw.classList.add('hidden');
-                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-md transition-all flex items-center justify-center gap-1.5';
-                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-all flex items-center justify-center gap-1.5';
+                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-[#1c1a16] text-[#99741b] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] shadow-md transition-all flex items-center justify-center gap-1.5';
+                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#5e4416] dark:text-[#dec085] hover:bg-white/60 dark:hover:bg-[#1c1a16] transition-all flex items-center justify-center gap-1.5';
             } else {
                 panelWithdraw.classList.remove('hidden');
                 panelIncome.classList.add('hidden');
-                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 shadow-md transition-all flex items-center justify-center gap-1.5';
-                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-all flex items-center justify-center gap-1.5';
+                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-[#1c1a16] text-[#99741b] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] shadow-md transition-all flex items-center justify-center gap-1.5';
+                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#5e4416] dark:text-[#dec085] hover:bg-white/60 dark:hover:bg-[#1c1a16] transition-all flex items-center justify-center gap-1.5';
                 updateAvailableBalancePreview();
             }
             lucide.createIcons();
@@ -935,7 +981,7 @@ function doGet(e) {
             document.getElementById('panelWithdraw').classList.add('hidden');
             document.getElementById('formPlaceholder').classList.remove('hidden');
 
-            const defaultBtnClass = 'py-2.5 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-all flex items-center justify-center gap-1.5';
+            const defaultBtnClass = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#5e4416] dark:text-[#dec085] hover:bg-white/60 dark:hover:bg-[#1c1a16] transition-all flex items-center justify-center gap-1.5';
             document.getElementById('tabBtnIncome').className = defaultBtnClass;
             document.getElementById('tabBtnWithdraw').className = defaultBtnClass;
         }
@@ -943,6 +989,8 @@ function doGet(e) {
         // Render Ringkasan Saldo & Tabel Riwayat
         function renderAll() {
             const balances = getCurrentBalances();
+            document.getElementById('grandTotalInflow').textContent = formatIDR(balances.totalInflow);
+            document.getElementById('grandTotalOutflow').textContent = formatIDR(balances.totalOutflow);
             document.getElementById('grandTotalIncome').textContent = formatIDR(balances.totalIncome);
             document.getElementById('totalPos1').textContent = formatIDR(balances.pos1);
             document.getElementById('totalPos2').textContent = formatIDR(balances.pos2);
@@ -979,27 +1027,27 @@ function doGet(e) {
             tbody.innerHTML = filteredRecords.map(item => {
                 const isWithdraw = (Number(item.pendapatan) < 0) || (Number(item.tunjanganAnakIstri) < 0) || (Number(item.nafkahIstri) < 0) || (Number(item.perbaikanKendaraan) < 0) || (Number(item.danaMendesak) < 0);
                 const statusBadge = item.synced
-                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shadow-sm"><i data-lucide="cloud-check" class="w-3 h-3"></i> Sheet</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 shadow-sm"><i data-lucide="hard-drive" class="w-3 h-3"></i> Lokal</span>`;
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#f5eedc] text-[#99741b] dark:bg-[#1c1a16] dark:text-[#d4af37] border border-transparent dark:border-[#3d3522] shadow-sm"><i data-lucide="cloud-check" class="w-3 h-3"></i> Sheet</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#fbf8f1] text-[#7a5917] dark:bg-[#090807] dark:text-[#b5a47e] shadow-sm"><i data-lucide="hard-drive" class="w-3 h-3"></i> Lokal</span>`;
 
                 const formatCell = (val) => {
                     const n = Number(val) || 0;
-                    if (n === 0) return `<span class="text-slate-400">Rp 0</span>`;
-                    if (n < 0) return `<span class="text-rose-600 dark:text-rose-400 font-semibold">${formatIDR(n)}</span>`;
-                    return `<span class="text-slate-700 dark:text-slate-200">${formatIDR(n)}</span>`;
+                    if (n === 0) return `<span class="text-[#99741b] dark:text-[#665b42]">Rp 0</span>`;
+                    if (n < 0) return `<span class="text-rose-500 dark:text-rose-400 font-semibold">${formatIDR(n)}</span>`;
+                    return `<span class="text-[#1c1a16] dark:text-[#f5eedc]">${formatIDR(n)}</span>`;
                 };
 
                 const safeId = String(item.id || '').replace(/"/g, '&quot;');
 
                 return `
-                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors animate-fade-in">
+                    <tr class="hover:bg-[#fbf8f1] dark:hover:bg-[#1c1a16]/60 transition-colors animate-fade-in">
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(formatDateIndo(item.tanggal))}
+                            <div class="font-semibold text-[#1c1a16] dark:text-[#f5eedc] text-xs flex items-center gap-1.5">
+                                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#d4af37]"></i> ${escapeHtml(formatDateIndo(item.tanggal))}
                             </div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[160px] pl-5" title="${escapeHtml(item.keterangan)}">${escapeHtml(item.keterangan || '-')}</div>
+                            <div class="text-[11px] text-[#7a5917] dark:text-[#b5a47e] truncate max-w-[160px] pl-5" title="${escapeHtml(item.keterangan)}">${escapeHtml(item.keterangan || '-')}</div>
                         </td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold text-xs ${isWithdraw ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold text-xs ${isWithdraw ? 'text-rose-500 dark:text-rose-400' : 'text-[#99741b] dark:text-[#d4af37]'}">
                             ${formatIDR(item.pendapatan)}
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.tunjanganAnakIstri)}</td>
@@ -1008,7 +1056,7 @@ function doGet(e) {
                         <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.danaMendesak)}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <button type="button" onclick="openDeleteModal('${safeId}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all hover:scale-110" title="Hapus">
+                            <button type="button" onclick="openDeleteModal('${safeId}')" class="p-1.5 rounded-lg text-[#99741b] dark:text-[#8c7d5b] hover:text-rose-500 hover:bg-rose-500/10 transition-all hover:scale-110" title="Hapus">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </td>
@@ -1114,6 +1162,7 @@ function doGet(e) {
             records.unshift(newWithdraw);
             if (sheetSummary) {
                 sheetSummary.totalPendapatan = (Number(sheetSummary.totalPendapatan) || 0) - amount;
+                sheetSummary.totalPengeluaran = (Number(sheetSummary.totalPengeluaran) || 0) + amount;
                 sheetSummary[categoryKey] = (Number(sheetSummary[categoryKey]) || 0) - amount;
             }
             renderAll();
@@ -1163,6 +1212,7 @@ function doGet(e) {
             records.unshift(newRecord);
             if (sheetSummary) {
                 sheetSummary.totalPendapatan = (Number(sheetSummary.totalPendapatan) || 0) + pendapatan;
+                sheetSummary.totalPemasukan = (Number(sheetSummary.totalPemasukan) || 0) + pendapatan;
                 sheetSummary.tunjanganAnakIstri = (Number(sheetSummary.tunjanganAnakIstri) || 0) + p1;
                 sheetSummary.nafkahIstri = (Number(sheetSummary.nafkahIstri) || 0) + p2;
                 sheetSummary.perbaikanKendaraan = (Number(sheetSummary.perbaikanKendaraan) || 0) + p3;
@@ -1219,6 +1269,7 @@ function doGet(e) {
             records.unshift(newWithdraw);
             if (sheetSummary) {
                 sheetSummary.totalPendapatan = (Number(sheetSummary.totalPendapatan) || 0) - amount;
+                sheetSummary.totalPengeluaran = (Number(sheetSummary.totalPengeluaran) || 0) + amount;
                 sheetSummary[category] = (Number(sheetSummary[category]) || 0) - amount;
             }
             renderAll();
@@ -1260,8 +1311,8 @@ function doGet(e) {
             const statusText = document.getElementById('statusText');
 
             if (googleSheetWebhookUrl) {
-                statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:opacity-90 transition';
-                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#090807] border border-[#dec085] hover:opacity-90 transition shadow-sm';
+                statusDot.className = 'w-2 h-2 rounded-full bg-[#090807] animate-pulse';
                 statusText.textContent = 'Terhubung ke Google Sheet';
                 closeSetupModal();
                 showToast('URL Google Sheet tersimpan! Menyinkronkan data...', 'success');
@@ -1271,8 +1322,8 @@ function doGet(e) {
                 autoSyncInterval = setInterval(() => syncFromGoogleSheet(false), 15000);
             } else {
                 sheetSummary = null;
-                statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:opacity-90 transition';
-                statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+                statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-[#dec085] dark:border-[#3d3522] hover:opacity-90 transition';
+                statusDot.className = 'w-2 h-2 rounded-full bg-[#d4af37] animate-pulse';
                 statusText.textContent = 'Mode Lokal (Klik Atur Sheet)';
                 if (autoSyncInterval) clearInterval(autoSyncInterval);
                 closeSetupModal();
@@ -1330,7 +1381,13 @@ function doGet(e) {
 
             records = records.filter(r => r.id !== targetId);
             if (sheetSummary && targetRecord) {
-                sheetSummary.totalPendapatan = (Number(sheetSummary.totalPendapatan) || 0) - (Number(targetRecord.pendapatan) || 0);
+                const delVal = Number(targetRecord.pendapatan) || 0;
+                sheetSummary.totalPendapatan = (Number(sheetSummary.totalPendapatan) || 0) - delVal;
+                if (delVal >= 0) {
+                    sheetSummary.totalPemasukan = Math.max(0, (Number(sheetSummary.totalPemasukan) || 0) - delVal);
+                } else {
+                    sheetSummary.totalPengeluaran = Math.max(0, (Number(sheetSummary.totalPengeluaran) || 0) - Math.abs(delVal));
+                }
                 sheetSummary.tunjanganAnakIstri = (Number(sheetSummary.tunjanganAnakIstri) || 0) - (Number(targetRecord.tunjanganAnakIstri) || 0);
                 sheetSummary.nafkahIstri = (Number(sheetSummary.nafkahIstri) || 0) - (Number(targetRecord.nafkahIstri) || 0);
                 sheetSummary.perbaikanKendaraan = (Number(sheetSummary.perbaikanKendaraan) || 0) - (Number(targetRecord.perbaikanKendaraan) || 0);
@@ -1403,10 +1460,10 @@ function doGet(e) {
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const colors = {
-                success: 'bg-emerald-600 text-white shadow-emerald-500/20',
-                warning: 'bg-amber-500 text-white shadow-amber-500/20',
-                error: 'bg-rose-600 text-white shadow-rose-500/20',
-                info: 'bg-slate-800 text-white dark:bg-slate-700 shadow-slate-900/20'
+                success: 'bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#090807] font-semibold shadow-[#d4af37]/30',
+                warning: 'bg-amber-600 text-white shadow-amber-600/30',
+                error: 'bg-rose-700 text-white shadow-rose-700/30',
+                info: 'bg-[#1c1a16] text-[#dec085] border border-[#3d3522] shadow-black/40'
             };
             const icons = {
                 success: 'check-circle-2',
