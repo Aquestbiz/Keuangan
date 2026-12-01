@@ -53,7 +53,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-lg sm:text-xl tracking-tight text-[#1c1a16] dark:text-[#f5eedc] leading-none">Dompet Keluarga</h1>
-                    <p class="text-xs text-[#7a5917] dark:text-[#b5a47e] mt-1">Pencatatan Real-Time & Google Sheets</p>
+                    <p class="text-xs text-[#7a5917] dark:text-[#b5a47e] mt-1">Pencatatan Keuangan Real Time</p>
                 </div>
             </div>
 
@@ -62,7 +62,7 @@
                 <button onclick="openSetupModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5eedc] text-[#7a5917] dark:bg-[#1c1a16] dark:text-[#dec085] border border-[#dec085] dark:border-[#3d3522] hover:opacity-90 transition">
                     <span class="w-2 h-2 rounded-full bg-[#d4af37] animate-pulse" id="statusDot"></span>
                     <span id="statusText" class="hidden sm:inline">Mode Lokal (Klik Atur Sheet)</span>
-                    <span class="sm:hidden">Sheet</span>
+                    <span class="sm:hidden">Database</span>
                 </button>
 
                 <!-- Toggle Dark/Light Mode -->
@@ -450,7 +450,7 @@
                         </button>
                         <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] text-[#090807] transition flex items-center gap-1.5 shadow-sm">
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                            <span>Hubungkan Sheet</span>
+                            <span>Hubungkan URL DB</span>
                         </button>
                     </div>
                 </div>
@@ -500,8 +500,8 @@
                         <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base sm:text-lg text-[#1c1a16] dark:text-[#f5eedc]">Integrasi Database Google Sheets</h3>
-                        <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Simpan data otomatis ke Google Spreadsheet pribadi Anda</p>
+                        <h3 class="font-bold text-base sm:text-lg text-[#1c1a16] dark:text-[#f5eedc]">Integrasi Database Web</h3>
+                        <p class="text-xs text-[#7a5917] dark:text-[#b5a47e]">Simpan data otomatis ke Database pribadi Anda</p>
                     </div>
                 </div>
                 <button onclick="closeSetupModal()" class="p-2 rounded-xl text-[#99741b] hover:bg-[#f5eedc] dark:text-[#b5a47e] dark:hover:bg-[#1c1a16] transition">
@@ -513,10 +513,10 @@
                 <!-- Input URL Webhook -->
                 <div class="bg-[#fbf8f1] dark:bg-[#090807] p-4 rounded-xl border border-[#eadab5] dark:border-[#2e291e] space-y-3">
                     <label class="block text-xs font-semibold text-[#3d2c10] dark:text-[#eadab5]">
-                        URL Web App Google Apps Script Anda:
+                        URL Web App DataBase Anda:
                     </label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-grow px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#12110e] text-xs focus:ring-2 focus:ring-[#d4af37] outline-none">
+                        <input type="url" id="webhookUrlInput" placeholder="Masukan Input Database di sini..." class="flex-grow px-3.5 py-2.5 rounded-xl border border-[#dec085] dark:border-[#3d3522] bg-white dark:bg-[#12110e] text-xs focus:ring-2 focus:ring-[#d4af37] outline-none">
                         <button onclick="saveWebhookUrl()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:from-[#e0be4c] hover:to-[#c9a12e] text-[#090807] font-bold text-xs transition whitespace-nowrap">
                             Simpan URL
                         </button>
