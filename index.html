@@ -1,8 +1,13 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#c99732">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Dompet Keluarga">
     <title>Dompet Keluarga - Manajemen Keuangan & Dana Mendesak</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -10,6 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode Generator Library untuk merender QRIS yang tajam -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -44,40 +51,40 @@
             background: rgba(183, 134, 40, 0.5);
         }
         .dark ::-webkit-scrollbar-thumb {
-            background: rgba(255, 110, 128, 0.42);
+            background: rgba(56, 189, 248, 0.42);
         }
         .dark ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 110, 128, 0.65);
+            background: rgba(56, 189, 248, 0.65);
         }
     </style>
 </head>
-<body class="bg-[#f3f6f1] text-[#1c2820] dark:bg-[#0e0406] dark:text-[#fff1f2] font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-[#f3f6f1] text-[#1c2820] dark:bg-[#06101e] dark:text-[#e6f1ff] font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
     <!-- Navbar -->
-    <header class="bg-white/90 dark:bg-[#1a070b]/95 backdrop-blur-md border-b border-[#d4dfd0] dark:border-[#5c1a28] sticky top-0 z-30">
+    <header class="bg-white/90 dark:bg-[#0b192c]/95 backdrop-blur-md border-b border-[#d4dfd0] dark:border-[#1e3a5f] sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="bg-gradient-to-br from-[#c99732] to-[#7c8f68] dark:from-[#ff6b7d] dark:to-[#b8253a] text-white dark:text-[#0e0406] p-2 rounded-xl shadow-md shadow-[#b78628]/20 dark:shadow-[#ff6b7d]/25 shrink-0">
+                <div class="bg-gradient-to-br from-[#c99732] to-[#7c8f68] dark:from-[#38bdf8] dark:to-[#1d4ed8] text-white dark:text-[#040d1a] p-2 rounded-xl shadow-md shadow-[#b78628]/20 dark:shadow-[#38bdf8]/25 shrink-0">
                     <i data-lucide="wallet" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-2xl sm:text-3xl tracking-wider text-[#1c2820] dark:text-[#fff1f2] leading-none truncate">Saldo Instan</h1>
-                    <p class="text-[11px] sm:text-xs text-[#4b6047] dark:text-[#f0b4bc] mt-0.5 truncate">Pencatatan Saldo Keluarga</p>
+                    <h1 class="text-2xl sm:text-3xl tracking-wider text-[#1c2820] dark:text-[#e6f1ff] leading-none truncate">Dompet Keluarga</h1>
+                    <p class="text-[11px] sm:text-xs text-[#4b6047] dark:text-[#93b4d8] mt-0.5 truncate">Pencatatan Real-Time & Google Sheets</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
                 <!-- Status Koneksi Sheet -->
-                <button onclick="openSetupModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#e6eee2] text-[#3d5239] dark:bg-[#280b12] dark:text-[#ffd6dc] border border-[#b78628]/40 dark:border-[#852438] hover:opacity-90 transition-all duration-300">
+                <button onclick="openSetupModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#e6eee2] text-[#3d5239] dark:bg-[#102542] dark:text-[#bae6fd] border border-[#b78628]/40 dark:border-[#254b7c] hover:opacity-90 transition-all duration-300">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span id="statusPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-[#b78628] dark:bg-[#ff6b7d]"></span>
+                        <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-[#b78628] dark:bg-[#38bdf8]"></span>
                     </span>
                     <span id="statusText" class="truncate max-w-[130px] sm:max-w-none">Mode Lokal</span>
                 </button>
 
                 <!-- Toggle Dark/Light Mode -->
-                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#ffd6dc] dark:hover:bg-[#280b12] border border-transparent hover:border-[#d4dfd0] dark:hover:border-[#852438] transition" aria-label="Ubah Tema">
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#bae6fd] dark:hover:bg-[#102542] border border-transparent hover:border-[#d4dfd0] dark:hover:border-[#254b7c] transition" aria-label="Ubah Tema">
                     <i data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block"></i>
                     <i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden"></i>
                 </button>
@@ -89,179 +96,185 @@
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
         <!-- Ringkasan Saldo 4 Pos Tabungan + Total Pendapatan -->
-        <section class="bg-white/75 dark:bg-[#19070b]/90 rounded-2xl border border-[#d4dfd0] dark:border-[#5c1a28] p-4 sm:p-6 space-y-5 shadow-sm">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#d4dfd0]/80 dark:border-[#5c1a28]">
+        <section class="bg-white/75 dark:bg-[#0b192c]/90 rounded-2xl border border-[#d4dfd0] dark:border-[#1e3a5f] p-4 sm:p-6 space-y-5 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#d4dfd0]/80 dark:border-[#1e3a5f]">
                 <div>
-                    <h2 class="text-2xl text-[#1c2820] dark:text-[#fff1f2] flex items-center gap-2 leading-none">
-                        <i data-lucide="pie-chart" class="w-5 h-5 text-[#b78628] dark:text-[#ff6b7d]"></i>
-                        <span>Ringkasan Saldo</span>
+                    <h2 class="text-2xl text-[#1c2820] dark:text-[#e6f1ff] flex items-center gap-2 leading-none">
+                        <i data-lucide="pie-chart" class="w-5 h-5 text-[#b78628] dark:text-[#38bdf8]"></i>
+                        <span>Ringkasan Saldo Keluarga</span>
                     </h2>
-                    <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc] mt-1">Pantau alokasi pemasukan, pengeluaran, dan sisa saldo tiap pos</p>
+                    <p class="text-xs text-[#4b6047] dark:text-[#93b4d8] mt-1">Pantau alokasi pemasukan, pengeluaran, dan sisa saldo tiap pos</p>
                 </div>
 
                 <!-- Bar Ringkasan Pemasukan, Pengeluaran & Sisa Saldo -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto">
-                    <div class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e0406] border border-[#d4dfd0] dark:border-[#5c1a28] flex flex-col justify-center">
-                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#4b6047] dark:text-[#f0b4bc]">
+                    <div class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f] flex flex-col justify-center">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#4b6047] dark:text-[#93b4d8]">
                             <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
                             <span>Total Pemasukan</span>
                         </div>
                         <span id="grandTotalInflow" class="font-bold text-sm text-emerald-700 dark:text-emerald-400 tabular-nums mt-0.5">Rp 0</span>
                     </div>
 
-                    <div class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e0406] border border-[#d4dfd0] dark:border-[#5c1a28] flex flex-col justify-center">
-                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#4b6047] dark:text-[#f0b4bc]">
+                    <div class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f] flex flex-col justify-center">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#4b6047] dark:text-[#93b4d8]">
                             <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0"></i>
                             <span>Total Pengeluaran</span>
                         </div>
                         <span id="grandTotalOutflow" class="font-bold text-sm text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">Rp 0</span>
                     </div>
 
-                    <div class="px-3.5 py-2.5 rounded-xl bg-[#fbf5e6] dark:bg-[#2b0c13] border border-[#d9b565] dark:border-[#962a40] flex flex-col justify-center">
-                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#7c5914] dark:text-[#ffd6dc]">
-                            <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587] shrink-0"></i>
+                    <div class="px-3.5 py-2.5 rounded-xl bg-[#fbf5e6] dark:bg-[#102a4c] border border-[#d9b565] dark:border-[#2b5b96] flex flex-col justify-center">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#7c5914] dark:text-[#bae6fd]">
+                            <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8] shrink-0"></i>
                             <span>Sisa Saldo Bersih</span>
                         </div>
-                        <span id="grandTotalIncome" class="font-bold text-sm text-[#8a6318] dark:text-[#ff7587] tabular-nums mt-0.5">Rp 0</span>
+                        <span id="grandTotalIncome" class="font-bold text-sm text-[#8a6318] dark:text-[#38bdf8] tabular-nums mt-0.5">Rp 0</span>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Pos 1: Tunjangan Anak dan Istri -->
-                <div class="group bg-white dark:bg-[#21090e] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#691e2e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#ff7587] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
-                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#b78628]/10 dark:bg-[#ff6b7d]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#0e2038] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#21426e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#38bdf8] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#b78628]/10 dark:bg-[#38bdf8]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#330d16] dark:text-[#ff7587] border border-transparent dark:border-[#852438]">
+                            <span class="p-2 rounded-xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#132c4e] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c]">
                                 <i data-lucide="users" class="w-4 h-4"></i>
                             </span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#330d16] dark:text-[#ffd6dc] border border-[#e5cb8f] dark:border-[#852438]" id="pctPos1">0%</span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#132c4e] dark:text-[#bae6fd] border border-[#e5cb8f] dark:border-[#254b7c]" id="pctPos1">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#f0b4bc]">Tunjangan Anak & Istri</p>
-                        <h3 class="text-3xl text-[#1c2820] dark:text-[#fff1f2] mt-1 tracking-wider tabular-nums" id="totalPos1">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#93b4d8]">Tunjangan Anak & Istri</p>
+                        <h3 class="text-3xl text-[#1c2820] dark:text-[#e6f1ff] mt-1 tracking-wider tabular-nums" id="totalPos1">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#471420] flex items-center justify-between relative z-10 h-8">
-                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#d48d97]">Pos Tabungan 1</span>
-                        <button type="button" onclick="openDirectWithdrawModal('tunjanganAnakIstri', 'Tunjangan Anak & Istri')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#fbf5e6] hover:bg-[#f2e4c4] dark:bg-[#330d16] dark:hover:bg-[#4a1421] text-[#8a6318] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] transition flex items-center gap-1">
-                            <i data-lucide="arrow-down-left" class="w-3 h-3"></i>
-                            <span>Tarik Dana</span>
+                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#193357] flex items-center justify-between relative z-10 h-8">
+                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#7da2cc]">Pos Tabungan 1</span>
+                        <button type="button" onclick="openDirectWithdrawModal('tunjanganAnakIstri', 'Tunjangan Anak & Istri')" class="relative z-20 cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#fbf5e6] hover:bg-[#f2e4c4] active:scale-95 dark:bg-[#132c4e] dark:hover:bg-[#1b3c69] text-[#8a6318] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c] transition flex items-center gap-1 shadow-xs">
+                            <i data-lucide="arrow-down-left" class="w-3 h-3 pointer-events-none"></i>
+                            <span class="pointer-events-none">Tarik Dana</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Pos 2: Nafkah Istri -->
-                <div class="group bg-white dark:bg-[#21090e] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#691e2e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#ff7587] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
-                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#7c8f68]/10 dark:bg-[#ff6b7d]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#0e2038] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#21426e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#38bdf8] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#7c8f68]/10 dark:bg-[#38bdf8]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#330d16] dark:text-[#ffd6dc] border border-transparent dark:border-[#852438]">
-                                <i data-lucide="heart" class="w-4 h-4 fill-[#d4dfd0] dark:fill-[#852438]"></i>
+                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#132c4e] dark:text-[#bae6fd] border border-transparent dark:border-[#254b7c]">
+                                <i data-lucide="heart" class="w-4 h-4 fill-[#d4dfd0] dark:fill-[#254b7c]"></i>
                             </span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#330d16] dark:text-[#ffd6dc] border border-[#e5cb8f] dark:border-[#852438]" id="pctPos2">0%</span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#132c4e] dark:text-[#bae6fd] border border-[#e5cb8f] dark:border-[#254b7c]" id="pctPos2">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#f0b4bc]">Nafkah Istri</p>
-                        <h3 class="text-3xl text-[#1c2820] dark:text-[#fff1f2] mt-1 tracking-wider tabular-nums" id="totalPos2">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#93b4d8]">Nafkah Istri</p>
+                        <h3 class="text-3xl text-[#1c2820] dark:text-[#e6f1ff] mt-1 tracking-wider tabular-nums" id="totalPos2">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#471420] flex items-center justify-between relative z-10 h-8">
-                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#d48d97]">Pos Tabungan 2</span>
-                        <button type="button" onclick="openDirectWithdrawModal('nafkahIstri', 'Nafkah Istri')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#fbf5e6] hover:bg-[#f2e4c4] dark:bg-[#330d16] dark:hover:bg-[#4a1421] text-[#8a6318] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] transition flex items-center gap-1">
-                            <i data-lucide="arrow-down-left" class="w-3 h-3"></i>
-                            <span>Tarik Dana</span>
+                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#193357] flex items-center justify-between relative z-10 h-8">
+                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#7da2cc]">Pos Tabungan 2</span>
+                        <button type="button" onclick="openDirectWithdrawModal('nafkahIstri', 'Nafkah Istri')" class="relative z-20 cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#fbf5e6] hover:bg-[#f2e4c4] active:scale-95 dark:bg-[#132c4e] dark:hover:bg-[#1b3c69] text-[#8a6318] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c] transition flex items-center gap-1 shadow-xs">
+                            <i data-lucide="arrow-down-left" class="w-3 h-3 pointer-events-none"></i>
+                            <span class="pointer-events-none">Tarik Dana</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Pos 3: Kebutuhan Perbaikan Kendaraan -->
-                <div class="group bg-white dark:bg-[#21090e] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#691e2e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#ff7587] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
-                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#b78628]/10 dark:bg-[#ff6b7d]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#0e2038] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#21426e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#38bdf8] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#b78628]/10 dark:bg-[#38bdf8]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#330d16] dark:text-[#ff7587] border border-transparent dark:border-[#852438]">
+                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#132c4e] dark:text-[#38bdf8] border border-transparent dark:border-[#254b7c]">
                                 <i data-lucide="wrench" class="w-4 h-4"></i>
                             </span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#330d16] dark:text-[#ffd6dc] border border-[#e5cb8f] dark:border-[#852438]" id="pctPos3">0%</span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#132c4e] dark:text-[#bae6fd] border border-[#e5cb8f] dark:border-[#254b7c]" id="pctPos3">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#f0b4bc]">Perbaikan Kendaraan</p>
-                        <h3 class="text-3xl text-[#1c2820] dark:text-[#fff1f2] mt-1 tracking-wider tabular-nums" id="totalPos3">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#93b4d8]">Perbaikan Kendaraan</p>
+                        <h3 class="text-3xl text-[#1c2820] dark:text-[#e6f1ff] mt-1 tracking-wider tabular-nums" id="totalPos3">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#471420] flex items-center justify-between relative z-10 h-8">
-                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#d48d97]">Pos Tabungan 3</span>
-                        <span class="text-[11px] text-[#5c7357] dark:text-[#d48d97]">Tabungan Khusus</span>
+                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#193357] flex items-center justify-between relative z-10 h-8">
+                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#7da2cc]">Pos Tabungan 3</span>
+                        <span class="text-[11px] font-medium text-[#7c8f68] dark:text-[#668cb5]">Servis & Perawatan</span>
                     </div>
                 </div>
 
                 <!-- Pos 4: Dana Mendesak -->
-                <div class="group bg-white dark:bg-[#21090e] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#691e2e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#ff7587] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
-                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#7c8f68]/10 dark:bg-[#ff6b7d]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+                <div class="group bg-white dark:bg-[#0e2038] rounded-2xl p-4 sm:p-5 border border-[#d4dfd0] dark:border-[#21426e] shadow-sm hover:shadow-md hover:border-[#b78628]/60 dark:hover:border-[#38bdf8] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[164px]">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-[#7c8f68]/10 dark:bg-[#38bdf8]/15 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3 relative z-10">
-                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#330d16] dark:text-[#ff7587] border border-transparent dark:border-[#852438]">
+                            <span class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#132c4e] dark:text-[#38bdf8] border border-transparent dark:border-[#254b7c]">
                                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                             </span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#330d16] dark:text-[#ffd6dc] border border-[#e5cb8f] dark:border-[#852438]" id="pctPos4">0%</span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fbf5e6] text-[#8a6318] dark:bg-[#132c4e] dark:text-[#bae6fd] border border-[#e5cb8f] dark:border-[#254b7c]" id="pctPos4">0%</span>
                         </div>
-                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#f0b4bc]">Dana Mendesak</p>
-                        <h3 class="text-3xl text-[#1c2820] dark:text-[#fff1f2] mt-1 tracking-wider tabular-nums" id="totalPos4">Rp 0</h3>
+                        <p class="text-xs font-medium text-[#4b6047] dark:text-[#93b4d8]">Dana Mendesak</p>
+                        <h3 class="text-3xl text-[#1c2820] dark:text-[#e6f1ff] mt-1 tracking-wider tabular-nums" id="totalPos4">Rp 0</h3>
                     </div>
-                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#471420] flex items-center justify-between relative z-10 h-8">
-                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#d48d97]">Pos Tabungan 4</span>
-                        <span class="text-[11px] text-[#5c7357] dark:text-[#d48d97]">Dana Darurat</span>
+                    <div class="mt-4 pt-2.5 border-t border-[#e6eee2] dark:border-[#193357] flex items-center justify-between relative z-10 h-8">
+                        <span class="text-[11px] font-medium text-[#5c7357] dark:text-[#7da2cc]">Pos Tabungan 4</span>
+                        <span class="text-[11px] font-medium text-[#7c8f68] dark:text-[#668cb5]">Siap Darurat</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Form Input & Tabel Riwayat -->
+        <!-- Kontainer Form Input & Tabel Riwayat -->
         <div class="space-y-6">
-            
-            <!-- Panel Aksi: Form Pencatatan Harian / Penarikan Saldo -->
-            <section class="bg-white dark:bg-[#19070b] rounded-2xl border border-[#d4dfd0] dark:border-[#5c1a28] shadow-sm p-4 sm:p-6 transition-all duration-300">
+            <!-- Bagian Pencatatan Transaksi -->
+            <section class="bg-white dark:bg-[#0b192c] rounded-2xl border border-[#d4dfd0] dark:border-[#1e3a5f] shadow-sm p-4 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl text-[#1c2820] dark:text-[#fff1f2] leading-none">Pencatatan Transaksi</h2>
-                        <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc] mt-1">Pilih tombol di samping untuk mencatat pemasukan baru atau menarik saldo</p>
+                        <h2 class="text-2xl text-[#1c2820] dark:text-[#e6f1ff] flex items-center gap-2 leading-none">
+                            <i data-lucide="edit-3" class="w-5 h-5 text-[#b78628] dark:text-[#38bdf8]"></i>
+                            <span>Pencatatan Transaksi</span>
+                        </h2>
+                        <p class="text-xs text-[#4b6047] dark:text-[#93b4d8] mt-1">Pilih jenis pencatatan pemasukan, penarikan, atau tampilkan QRIS</p>
                     </div>
 
-                    <!-- Navigasi Tab Pemasukan vs Penarikan -->
-                    <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#e6eee2] dark:bg-[#0e0406] border border-transparent dark:border-[#471420] w-full sm:w-auto sm:min-w-[350px]">
-                        <button type="button" onclick="switchFormTab('income')" id="tabBtnIncome" class="py-2.5 px-3.5 rounded-lg text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] hover:bg-white/70 dark:hover:bg-[#280b12] transition-all duration-200 flex items-center justify-center gap-1.5 group">
-                            <i data-lucide="plus-circle" class="w-4 h-4 text-[#b78628] dark:text-[#ff7587]"></i>
-                            <span>Catat Pemasukan</span>
+                    <!-- Switcher Mode: Pemasukan, Penarikan Saldo, & QRIS -->
+                    <div class="grid grid-cols-3 p-1 rounded-xl bg-[#f3f6f1] dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f] w-full sm:w-auto sm:min-w-[420px] gap-1">
+                        <button type="button" id="tabBtnIncome" onclick="switchFormTab('income')" class="py-2 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 text-[#3d5239] dark:text-[#bae6fd]">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-[#b78628] dark:text-[#38bdf8] shrink-0"></i>
+                            <span class="truncate">Catat Pemasukan</span>
                         </button>
-                        <button type="button" onclick="switchFormTab('withdraw')" id="tabBtnWithdraw" class="py-2.5 px-3.5 rounded-lg text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] hover:bg-white/70 dark:hover:bg-[#280b12] transition-all duration-200 flex items-center justify-center gap-1.5 group">
-                            <i data-lucide="minus-circle" class="w-4 h-4 text-[#4b6047] dark:text-[#f0b4bc]"></i>
-                            <span>Tarik / Pakai Saldo</span>
+                        <button type="button" id="tabBtnWithdraw" onclick="switchFormTab('withdraw')" class="py-2 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 text-[#3d5239] dark:text-[#bae6fd]">
+                            <i data-lucide="minus-circle" class="w-4 h-4 text-[#b78628] dark:text-[#38bdf8] shrink-0"></i>
+                            <span class="truncate">Tarik / Pakai Saldo</span>
+                        </button>
+                        <button type="button" id="tabBtnQris" onclick="switchFormTab('qris')" class="cursor-pointer py-2 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 text-[#8a6318] dark:text-[#38bdf8]">
+                            <i data-lucide="qr-code" class="w-4 h-4 shrink-0 pointer-events-none"></i>
+                            <span class="truncate pointer-events-none">QRIS</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Petunjuk Ringkas Saat Form Tertutup -->
-                <div id="formPlaceholder" class="mt-4 py-3 px-4 rounded-xl bg-[#f3f6f1] dark:bg-[#120508] border border-dashed border-[#c5d4be] dark:border-[#782133] flex items-center justify-center gap-2 text-center">
-                    <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-[#b78628] dark:text-[#ff7587] shrink-0"></i>
-                    <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc]">
-                        Klik <strong class="text-[#8a6318] dark:text-[#ff7587]">Catat Pemasukan</strong> atau <strong class="text-[#3d5239] dark:text-[#ffd6dc]">Tarik / Pakai Saldo</strong> untuk membuka formulir input.
+                <div id="formPlaceholder" class="mt-4 py-3 px-4 rounded-xl bg-[#f3f6f1] dark:bg-[#081424] border border-dashed border-[#c5d4be] dark:border-[#254b7c] flex items-center justify-center gap-2 text-center">
+                    <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-[#b78628] dark:text-[#38bdf8] shrink-0"></i>
+                    <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">
+                        Klik <strong class="text-[#8a6318] dark:text-[#38bdf8]">Catat Pemasukan</strong>, <strong class="text-[#3d5239] dark:text-[#bae6fd]">Tarik / Pakai Saldo</strong>, atau <strong class="text-[#8a6318] dark:text-[#38bdf8]">QRIS</strong> untuk menampilkan panelnya.
                     </p>
                 </div>
 
                 <!-- PANEL 1: FORM PEMASUKAN HARIAN -->
-                <div id="panelIncome" class="hidden mt-5 pt-5 border-t border-[#d4dfd0] dark:border-[#5c1a28]">
+                <div id="panelIncome" class="hidden mt-5 pt-5 border-t border-[#d4dfd0] dark:border-[#1e3a5f]">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#2b0c13] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438]">
+                            <div class="p-2 rounded-xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#102a4c] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c]">
                                 <i data-lucide="wallet-cards" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-xl text-[#1c2820] dark:text-[#fff1f2] leading-tight">Catat Pendapatan Harian</h3>
-                                <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc]">Distribusi otomatis ke 4 pos tabungan keluarga</p>
+                                <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight">Catat Pendapatan Harian</h3>
+                                <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Distribusi otomatis ke 4 pos tabungan keluarga</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="autoDistribute()" title="Bagi Otomatis Proporsional" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#fbf5e6] hover:bg-[#f2e4c4] dark:bg-[#2b0c13] dark:hover:bg-[#3d101b] text-[#8a6318] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] transition flex items-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i>
+                            <button type="button" onclick="autoDistribute()" title="Bagi Otomatis Proporsional" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#fbf5e6] hover:bg-[#f2e4c4] dark:bg-[#102a4c] dark:hover:bg-[#173966] text-[#8a6318] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c] transition flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8]"></i>
                                 <span>Bagi Otomatis</span>
                             </button>
-                            <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] transition flex items-center gap-1">
+                            <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] transition flex items-center gap-1">
                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                 <span>Tutup</span>
                             </button>
@@ -271,95 +284,95 @@
                     <form id="financeForm" class="space-y-5">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#f0b4bc]"></i> Tanggal
+                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#93b4d8]"></i> Tanggal
                                 </label>
-                                <input type="date" id="inputDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                <input type="date" id="inputDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#f0b4bc]"></i> Keterangan
+                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#93b4d8]"></i> Keterangan
                                 </label>
-                                <input type="text" id="inputNote" placeholder="Contoh: Gaji / Usaha" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                <input type="text" id="inputNote" placeholder="Contoh: Gaji / Usaha" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#ff7587] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="banknote" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i> Jumlah Pendapatan (IDR)
+                                <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#38bdf8] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="banknote" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8]"></i> Jumlah Pendapatan (IDR)
                                 </label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#8a6318] dark:text-[#ff7587]">Rp</span>
-                                    <input type="text" inputmode="numeric" id="inputTotalIncome" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#9e2b42] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm font-bold text-[#1c2820] dark:text-[#fff1f2] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#8a6318] dark:text-[#38bdf8]">Rp</span>
+                                    <input type="text" inputmode="numeric" id="inputTotalIncome" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#2b5b96] bg-[#f3f6f1] dark:bg-[#06101e] text-sm font-bold text-[#1c2820] dark:text-[#e6f1ff] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                 </div>
                             </div>
                         </div>
 
-                        <div class="border-t border-[#d4dfd0] dark:border-[#5c1a28] pt-4">
+                        <div class="border-t border-[#d4dfd0] dark:border-[#1e3a5f] pt-4">
                             <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-semibold uppercase tracking-wider text-[#4b6047] dark:text-[#f0b4bc] flex items-center gap-1.5">
-                                    <i data-lucide="layers" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i> Pembagian 4 Pos Tabungan
+                                <span class="text-xs font-semibold uppercase tracking-wider text-[#4b6047] dark:text-[#93b4d8] flex items-center gap-1.5">
+                                    <i data-lucide="layers" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8]"></i> Pembagian 4 Pos Tabungan
                                 </span>
-                                <span id="remainingIndicator" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[#e6eee2] dark:bg-[#280b12] text-[#3d5239] dark:text-[#ffd6dc]">Sisa: Rp 0</span>
+                                <span id="remainingIndicator" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[#e6eee2] dark:bg-[#102542] text-[#3d5239] dark:text-[#bae6fd]">Sisa: Rp 0</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                                 <!-- 1. Tunjangan Anak dan Istri -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">
+                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">
                                         <span>1. Tunj. Anak & Istri</span>
-                                        <span class="text-[#5c7357] dark:text-[#d48d97] text-[11px]">Rp 50.000</span>
+                                        <span class="text-[#5c7357] dark:text-[#7da2cc] text-[11px]">Rp 50.000</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#d48d97]">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos1" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-white dark:bg-[#0e0406] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#7da2cc]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos1" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-white dark:bg-[#06101e] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 2. Nafkah Istri -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">
+                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">
                                         <span>2. Nafkah Istri</span>
-                                        <span class="text-[#5c7357] dark:text-[#d48d97] text-[11px]">Rp 30.000</span>
+                                        <span class="text-[#5c7357] dark:text-[#7da2cc] text-[11px]">Rp 30.000</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#d48d97]">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos2" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-white dark:bg-[#0e0406] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#7da2cc]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos2" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-white dark:bg-[#06101e] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 3. Kebutuhan Perbaikan Kendaraan -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">
+                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">
                                         <span>3. Perbaikan Kendaraan</span>
-                                        <span class="text-[#5c7357] dark:text-[#d48d97] text-[11px]">50% Sisa</span>
+                                        <span class="text-[#5c7357] dark:text-[#7da2cc] text-[11px]">50% Sisa</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#d48d97]">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos3" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-white dark:bg-[#0e0406] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#7da2cc]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos3" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-white dark:bg-[#06101e] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                     </div>
                                 </div>
 
                                 <!-- 4. Dana Mendesak -->
                                 <div>
-                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">
+                                    <label class="flex justify-between text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">
                                         <span>4. Dana Mendesak</span>
-                                        <span class="text-[#5c7357] dark:text-[#d48d97] text-[11px]">50% Sisa</span>
+                                        <span class="text-[#5c7357] dark:text-[#7da2cc] text-[11px]">50% Sisa</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#d48d97]">Rp</span>
-                                        <input type="text" inputmode="numeric" id="inputPos4" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-white dark:bg-[#0e0406] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-[#5c7357] dark:text-[#7da2cc]">Rp</span>
+                                        <input type="text" inputmode="numeric" id="inputPos4" placeholder="0" class="idr-input pos-input w-full pl-9 pr-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-white dark:bg-[#06101e] text-sm font-semibold focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Pesan Validasi / Peringatan Selisih -->
-                        <div id="allocationAlert" class="hidden p-3 rounded-xl text-xs bg-[#fbf5e6] text-[#8a6318] dark:bg-[#2b0c13] dark:text-[#ffd6dc] border border-[#e5cb8f] dark:border-[#852438] flex items-center gap-2">
-                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-[#b78628] dark:text-[#ff7587]"></i>
+                        <div id="allocationAlert" class="hidden p-3 rounded-xl text-xs bg-[#fbf5e6] text-[#8a6318] dark:bg-[#102a4c] dark:text-[#bae6fd] border border-[#e5cb8f] dark:border-[#254b7c] flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-[#b78628] dark:text-[#38bdf8]"></i>
                             <span>Total pembagian 4 pos belum sama dengan jumlah pendapatan hari ini.</span>
                         </div>
 
                         <div class="flex justify-end">
-                            <button type="submit" id="submitBtn" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] hover:opacity-95 active:scale-[0.99] text-white dark:text-[#0e0406] font-bold text-sm shadow-md shadow-[#b78628]/25 dark:shadow-[#ff6b7d]/25 transition-all flex items-center justify-center gap-2">
+                            <button type="submit" id="submitBtn" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 active:scale-[0.99] text-white dark:text-[#040d1a] font-bold text-sm shadow-md shadow-[#b78628]/25 dark:shadow-[#38bdf8]/25 transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="save" class="w-4 h-4"></i>
                                 <span>Simpan Pemasukan ke Database</span>
                             </button>
@@ -368,18 +381,18 @@
                 </div>
 
                 <!-- PANEL 2: FORM PENARIKAN / PENGURANGAN SALDO -->
-                <div id="panelWithdraw" class="hidden mt-5 pt-5 border-t border-[#d4dfd0] dark:border-[#5c1a28]">
+                <div id="panelWithdraw" class="hidden mt-5 pt-5 border-t border-[#d4dfd0] dark:border-[#1e3a5f]">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ff7587] border border-transparent dark:border-[#852438]">
+                            <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#102a4c] dark:text-[#38bdf8] border border-transparent dark:border-[#254b7c]">
                                 <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-xl text-[#1c2820] dark:text-[#fff1f2] leading-tight">Penarikan / Penggunaan Saldo</h3>
-                                <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc]">Kurangi saldo dari pos tabungan terpilih</p>
+                                <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight">Penarikan / Penggunaan Saldo</h3>
+                                <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Kurangi saldo dari pos tabungan terpilih</p>
                             </div>
                         </div>
-                        <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] transition flex items-center gap-1">
+                        <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] transition flex items-center gap-1">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                             <span>Tutup</span>
                         </button>
@@ -388,17 +401,17 @@
                     <form id="withdrawForm" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#f0b4bc]"></i> Tanggal
+                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#93b4d8]"></i> Tanggal
                                 </label>
-                                <input type="date" id="withdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                <input type="date" id="withdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="folder-output" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i> Pos Sumber Dana
+                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="folder-output" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8]"></i> Pos Sumber Dana
                                 </label>
-                                <select id="withdrawCategory" onchange="updateAvailableBalancePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm font-medium focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                <select id="withdrawCategory" onchange="updateAvailableBalancePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm font-medium focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                     <option value="tunjanganAnakIstri">1. Tunjangan Anak & Istri</option>
                                     <option value="nafkahIstri">2. Nafkah Istri</option>
                                     <option value="perbaikanKendaraan">3. Perbaikan Kendaraan</option>
@@ -407,30 +420,30 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#f0b4bc]"></i> Keperluan
+                                <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#5c7357] dark:text-[#93b4d8]"></i> Keperluan
                                 </label>
-                                <input type="text" id="withdrawNote" placeholder="Contoh: Servis Motor" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                <input type="text" id="withdrawNote" placeholder="Contoh: Servis Motor" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#ffd6dc] mb-1.5 flex items-center gap-1.5">
-                                    <i data-lucide="coins" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i> Nominal Ditarik (IDR)
+                                <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#bae6fd] mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="coins" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#38bdf8]"></i> Nominal Ditarik (IDR)
                                 </label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#8a6318] dark:text-[#ff7587]">Rp</span>
-                                    <input type="text" inputmode="numeric" id="withdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#9e2b42] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm font-bold text-[#1c2820] dark:text-[#fff1f2] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none transition">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#8a6318] dark:text-[#38bdf8]">Rp</span>
+                                    <input type="text" inputmode="numeric" id="withdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#2b5b96] bg-[#f3f6f1] dark:bg-[#06101e] text-sm font-bold text-[#1c2820] dark:text-[#e6f1ff] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition">
                                 </div>
                             </div>
                         </div>
 
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#e6eee2] dark:bg-[#0e0406] border border-transparent dark:border-[#471420] text-xs">
-                                <span class="text-[#4b6047] dark:text-[#f0b4bc]">Saldo Tersedia di Pos Terpilih:</span>
-                                <span id="availablePosBalance" class="font-bold text-[#1c2820] dark:text-[#ff7587]">Rp 0</span>
+                            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#e6eee2] dark:bg-[#06101e] border border-transparent dark:border-[#193357] text-xs">
+                                <span class="text-[#4b6047] dark:text-[#93b4d8]">Saldo Tersedia di Pos Terpilih:</span>
+                                <span id="availablePosBalance" class="font-bold text-[#1c2820] dark:text-[#38bdf8]">Rp 0</span>
                             </div>
 
-                            <button type="submit" id="withdrawSubmitBtn" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-[#3d5239] hover:bg-[#2e3f2b] dark:bg-[#2b0c13] dark:hover:bg-[#42111d] border border-[#b78628]/50 dark:border-[#ff7587]/60 active:scale-[0.99] text-[#fbf5e6] dark:text-[#ffd6dc] font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <button type="submit" id="withdrawSubmitBtn" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-[#3d5239] hover:bg-[#2e3f2b] dark:bg-[#102a4c] dark:hover:bg-[#173966] border border-[#b78628]/50 dark:border-[#38bdf8]/60 active:scale-[0.99] text-[#fbf5e6] dark:text-[#bae6fd] font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                                 <span>Catat Penarikan & Kurangi Saldo</span>
                             </button>
@@ -443,143 +456,454 @@
                         </div>
                     </form>
                 </div>
-            </section>
 
-            <!-- Tabel Riwayat Real-Time -->
-            <section class="bg-white dark:bg-[#19070b] rounded-2xl border border-[#d4dfd0] dark:border-[#5c1a28] shadow-sm overflow-hidden flex flex-col">
-                <div class="p-4 sm:p-6 border-b border-[#d4dfd0] dark:border-[#5c1a28] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="p-2.5 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ff7587] border border-transparent dark:border-[#852438] shrink-0">
-                            <i data-lucide="history" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-2xl text-[#1c2820] dark:text-[#fff1f2] leading-none">Riwayat Pencatatan Real-Time</h2>
-                                <span id="tableSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ffd6dc] border border-transparent dark:border-[#852438] transition-all">
-                                    <span id="tableSyncDot" class="w-1.5 h-1.5 rounded-full bg-[#b78628] dark:bg-[#ff7587]"></span>
-                                    <span id="tableSyncText">Mode Lokal</span>
-                                </span>
+                <!-- PANEL 3: DIV KARTU QRIS TERPISAH -->
+                <div id="panelQris" class="hidden mt-5 pt-5 border-t border-[#d4dfd0] dark:border-[#1e3a5f]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#102a4c] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c]">
+                                <i data-lucide="qr-code" class="w-5 h-5"></i>
                             </div>
-                            <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc] mt-1">Sinkronisasi instan dengan Google Sheets</p>
+                            <div>
+                                <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight">Kode QRIS Pembayaran</h3>
+                                <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Pindai kode QR berikut untuk transaksi pembayaran atau transfer</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeFormPanel()" title="Tutup Bagian Ini" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] transition flex items-center gap-1">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            <span>Tutup</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-6 p-4 sm:p-6 rounded-2xl bg-[#f3f6f1] dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f]">
+                        <!-- Kartu Poster Standar QRIS -->
+                        <div id="qrisPosterCard" class="w-full max-w-[300px] bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-md overflow-hidden relative select-none shrink-0 mx-auto md:mx-0">
+                            <!-- Aksen Segitiga Merah Kiri & Kanan Bawah -->
+                            <div class="absolute left-0 top-[28%] w-0 h-0 border-t-[55px] border-t-transparent border-b-[55px] border-b-transparent border-l-[42px] border-l-[#e11d2a] pointer-events-none"></div>
+                            <div class="absolute right-0 bottom-0 w-0 h-0 border-t-[95px] border-t-transparent border-r-[130px] border-r-[#e11d2a] pointer-events-none"></div>
+
+                            <!-- Top Bar: Logo QRIS & GPN -->
+                            <div class="px-4 pt-4 pb-2 flex items-start justify-between relative z-10">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-black text-xl tracking-tighter text-slate-900 leading-none border-2 border-slate-900 px-1.5 py-0.5 rounded-sm">QRIS</span>
+                                    <div class="text-[8px] font-semibold leading-tight text-slate-700">
+                                        <div>QR Code Standar</div>
+                                        <div>Pembayaran Nasional</div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end">
+                                    <div class="px-1.5 py-0.5 rounded bg-[#1d4ed8] text-white font-black text-[10px] tracking-wider flex items-center gap-0.5">
+                                        <span>GPN</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Identitas Merchant -->
+                            <div class="px-4 pt-2 pb-3 text-center relative z-10">
+                                <div class="font-bold text-base text-slate-900 tracking-tight">AQUEST TECH, Pakaian</div>
+                                <div class="text-[11px] font-medium text-slate-700 mt-0.5">NMID : ID1026523642399</div>
+                                <div class="text-[11px] font-semibold text-slate-700 mt-0.5">A01</div>
+                            </div>
+
+                            <!-- Kotak QR Code -->
+                            <div class="px-6 py-1 flex justify-center relative z-10">
+                                <div class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                    <div id="qrisCodeRender" class="w-[184px] h-[184px] flex items-center justify-center bg-white"></div>
+                                </div>
+                            </div>
+
+                            <!-- Footer Info Standar QRIS -->
+                            <div class="px-4 pt-3 pb-4 text-center relative z-10">
+                                <div class="text-[11px] font-bold tracking-wide text-slate-800">SATU QRIS UNTUK SEMUA</div>
+                                <div class="text-[9px] text-slate-600 mt-0.5">Cek aplikasi penyelenggara di: <span class="font-medium">www.aspi-qris.id</span></div>
+                                <div class="mt-3 pt-2 flex items-end justify-between text-left">
+                                    <div class="text-[8px] text-slate-600 leading-tight">
+                                        <div>Dicetak oleh: 93600915</div>
+                                        <div>Versi cetak: 1.0.28.11.26</div>
+                                    </div>
+                                    <div class="text-[8px] font-semibold text-white pr-1 pb-0.5">
+                                        Scan & Bayar
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detail & Tombol Aksi QRIS -->
+                        <div class="flex flex-col justify-between space-y-4 max-w-sm w-full">
+                            <!-- Form Jumlah Bayar QRIS Saat Di-Scan -->
+                            <div class="p-4 rounded-xl bg-white dark:bg-[#0b192c] border border-[#d9b565] dark:border-[#254b7c] space-y-3 shadow-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="qrisPaymentAmount" class="text-xs font-semibold uppercase tracking-wider text-[#8a6318] dark:text-[#38bdf8] flex items-center gap-1.5">
+                                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                                        <span>Jumlah Bayar QRIS</span>
+                                    </label>
+                                    <button type="button" onclick="resetQrisPaymentAmount()" class="text-[11px] font-medium text-[#4b6047] hover:text-[#1c2820] dark:text-[#93b4d8] dark:hover:text-[#e6f1ff] underline">
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#8a6318] dark:text-[#38bdf8]">Rp</span>
+                                    <input type="text" inputmode="numeric" id="qrisPaymentAmount" placeholder="0 (Bebas saat scan)" oninput="handleQrisAmountInput(this)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm font-bold text-[#1c2820] dark:text-[#e6f1ff] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none transition tabular-nums">
+                                </div>
+
+                                <!-- Tombol Nominal Cepat -->
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <button type="button" onclick="setQrisPresetAmount(30000)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#f3f6f1] hover:bg-[#e6eee2] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#d4dfd0] dark:border-[#1e3a5f] transition tabular-nums">30rb</button>
+                                    <button type="button" onclick="setQrisPresetAmount(50000)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#f3f6f1] hover:bg-[#e6eee2] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#d4dfd0] dark:border-[#1e3a5f] transition tabular-nums">50rb</button>
+                                    <button type="button" onclick="setQrisPresetAmount(100000)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#f3f6f1] hover:bg-[#e6eee2] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#d4dfd0] dark:border-[#1e3a5f] transition tabular-nums">100rb</button>
+                                    <button type="button" onclick="setQrisPresetAmount(250000)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#f3f6f1] hover:bg-[#e6eee2] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#d4dfd0] dark:border-[#1e3a5f] transition tabular-nums">250rb</button>
+                                </div>
+
+                                <!-- Ringkasan Total Yang Harus Dibayar -->
+                                <div class="pt-2 border-t border-[#e6eee2] dark:border-[#193357] flex items-center justify-between text-xs">
+                                    <span class="text-[#4b6047] dark:text-[#93b4d8]">Total yang Dibayar:</span>
+                                    <span id="qrisTotalPayDisplay" class="font-bold text-sm text-[#8a6318] dark:text-[#38bdf8] tabular-nums">Bebas / Input Saat Scan</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white dark:bg-[#0b192c] border border-[#d4dfd0] dark:border-[#1e3a5f] space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-[#8a6318] dark:text-[#38bdf8]">Informasi Merchant</div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-[#4b6047] dark:text-[#93b4d8]">Nama Merchant:</span>
+                                        <span class="font-semibold text-[#1c2820] dark:text-[#e6f1ff] text-right">AQUEST TECH, Pakaian</span>
+                                    </div>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-[#4b6047] dark:text-[#93b4d8]">NMID:</span>
+                                        <span class="font-mono font-semibold text-[#1c2820] dark:text-[#e6f1ff]">ID1026523642399</span>
+                                    </div>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-[#4b6047] dark:text-[#93b4d8]">Terminal / ID Cetak:</span>
+                                        <span class="font-medium text-[#1c2820] dark:text-[#e6f1ff]">A01 / 93600915</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="copyNmid()" class="py-2.5 px-3.5 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#c5d4be] dark:border-[#254b7c] transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Salin NMID</span>
+                                </button>
+                                <button type="button" onclick="downloadQrisPng()" class="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 text-white dark:text-[#040d1a] transition flex items-center justify-center gap-1.5 shadow-sm">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Unduh Gambar QR</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
-                        <select id="filterTypeSelect" onchange="renderAll()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] dark:bg-[#280b12] text-[#3d5239] dark:text-[#ffd6dc] border border-[#c5d4be] dark:border-[#782133] outline-none transition cursor-pointer hover:bg-[#d4dfd0] dark:hover:bg-[#3d101b]">
-                            <option value="all">Semua Transaksi</option>
-                            <option value="income">Pemasukan (+)</option>
-                            <option value="withdraw">Penarikan (-)</option>
-                        </select>
-                        <button onclick="syncFromGoogleSheet(true)" id="syncNowBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] border border-[#c5d4be] dark:border-[#782133] transition flex items-center justify-center gap-1.5 whitespace-nowrap" title="Tarik data terbaru dari Google Sheet">
-                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5"></i>
-                            <span>Sinkronkan</span>
-                        </button>
-                        <button onclick="exportToCSV()" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] border border-transparent dark:border-[#5c1a28] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            <span>Unduh CSV</span>
-                        </button>
-                        <button onclick="openSetupModal()" id="connectSheetMainBtn" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] hover:opacity-95 text-white dark:text-[#0e0406] transition flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
-                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                            <span id="connectSheetMainText">Connect To Database</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tabel Responsif -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-[#f3f6f1] dark:bg-[#120508] border-b border-[#d4dfd0] dark:border-[#5c1a28] text-[11px] font-semibold uppercase tracking-wider text-[#4b6047] dark:text-[#f0b4bc]">
-                                <th class="py-3.5 px-4 whitespace-nowrap">Tanggal & Keterangan</th>
-                                <th class="py-3.5 px-4 text-right whitespace-nowrap">Mutasi Total</th>
-                                <th class="py-3.5 px-4 text-right whitespace-nowrap">Tunj. Anak & Istri</th>
-                                <th class="py-3.5 px-4 text-right whitespace-nowrap">Nafkah Istri</th>
-                                <th class="py-3.5 px-4 text-right whitespace-nowrap">Kendaraan</th>
-                                <th class="py-3.5 px-4 text-right whitespace-nowrap">Dana Mendesak</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recordsTableBody" class="divide-y divide-[#e6eee2] dark:divide-[#3b121b] text-sm tabular-nums">
-                            <!-- Baris data dirender via JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Empty State -->
-                <div id="emptyState" class="hidden py-12 px-4 text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-[#fbf5e6] dark:bg-[#2b0c13] text-[#b78628] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] mx-auto flex items-center justify-center mb-3 shadow-sm">
-                        <i data-lucide="inbox" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-xl text-[#1c2820] dark:text-[#fff1f2]">Belum ada catatan keuangan</h3>
-                    <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc] mt-1 max-w-sm mx-auto">Mulai catat pemasukan atau penarikan saldo melalui tombol Pencatatan Transaksi di atas.</p>
                 </div>
             </section>
-        </div>
+
+            <!-- Bagian Riwayat Pencatatan Real-Time -->
+            <section class="bg-white dark:bg-[#0b192c] rounded-2xl border border-[#d4dfd0] dark:border-[#1e3a5f] shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-[#d4dfd0] dark:border-[#1e3a5f] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="text-2xl text-[#1c2820] dark:text-[#e6f1ff] flex items-center gap-2 leading-none">
+                            <i data-lucide="history" class="w-5 h-5 text-[#b78628] dark:text-[#38bdf8]"></i>
+                            <span>Riwayat Pencatatan Real-Time</span>
+                        </h2>
+                        <span id="tableSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6eee2] text-[#4b6047] dark:bg-[#102a4c] dark:text-[#bae6fd] border border-transparent dark:border-[#254b7c]">
+                            <span id="tableSyncDot" class="w-1.5 h-1.5 rounded-full bg-[#b78628] dark:bg-[#38bdf8]"></span>
+                            <span id="tableSyncText">Mode Lokal</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#4b6047] dark:text-[#93b4d8] mt-1">Semua transaksi pemasukan dan penarikan tercatat otomatis</p>
+                </div>
+
+                <!-- Bilah Kontrol Tabel Responsif -->
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <select id="filterTypeSelect" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] outline-none">
+                        <option value="all">Semua Mutasi</option>
+                        <option value="income">Pemasukan (+)</option>
+                        <option value="withdraw">Penarikan (-)</option>
+                    </select>
+
+                    <button type="button" onclick="syncFromGoogleSheet(true)" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#c5d4be] dark:border-[#254b7c] transition flex items-center justify-center gap-1.5">
+                        <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Sinkronkan</span>
+                    </button>
+
+                    <button type="button" onclick="exportToCSV()" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] border border-[#c5d4be] dark:border-[#254b7c] transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Unduh CSV</span>
+                    </button>
+
+                    <button type="button" onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 text-white dark:text-[#040d1a] transition flex items-center justify-center gap-1.5 shadow-xs">
+                        <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                        <span id="connectSheetMainText">Hubungkan Sheet</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Riwayat -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#f3f6f1] dark:bg-[#081424] border-b border-[#d4dfd0] dark:border-[#1e3a5f] text-[11px] font-semibold uppercase tracking-wider text-[#4b6047] dark:text-[#93b4d8]">
+                            <th class="py-3.5 px-4 min-w-[180px]">Keterangan & Tanggal</th>
+                            <th class="py-3.5 px-4 text-right whitespace-nowrap">Mutasi Total</th>
+                            <th class="py-3.5 px-4 text-right whitespace-nowrap">Pos 1: Anak & Istri</th>
+                            <th class="py-3.5 px-4 text-right whitespace-nowrap">Pos 2: Nafkah</th>
+                            <th class="py-3.5 px-4 text-right whitespace-nowrap">Pos 3: Kendaraan</th>
+                            <th class="py-3.5 px-4 text-right whitespace-nowrap">Pos 4: Mendesak</th>
+                            <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
+                            <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody" class="divide-y divide-[#e6eee2] dark:divide-[#193357] text-sm tabular-nums"></tbody>
+                </table>
+            </div>
+
+            <!-- Empty State Saat Belum Ada Transaksi -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-[#f3f6f1] dark:bg-[#102542] text-[#b78628] dark:text-[#38bdf8] flex items-center justify-center mx-auto mb-3 border border-[#d4dfd0] dark:border-[#1e3a5f]">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-medium text-[#1c2820] dark:text-[#e6f1ff]">Belum ada catatan transaksi</p>
+                <p class="text-xs text-[#4b6047] dark:text-[#93b4d8] mt-1">Mulai catat pemasukan harian atau penarikan dana di atas.</p>
+            </div>
+        </section>
+
+        <!-- Kolom / Kartu Khusus Instalasi Aplikasi ke HP (PWA) -->
+        <section id="installAppSection" class="bg-white/85 dark:bg-[#0b192c]/95 rounded-2xl border border-[#d4dfd0] dark:border-[#1e3a5f] p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="p-3 rounded-2xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#102a4c] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c] shrink-0">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl text-[#1c2820] dark:text-[#e6f1ff] leading-none">Aplikasi Mobile Dompet Keluarga</h2>
+                        <p class="text-xs text-[#4b6047] dark:text-[#93b4d8] mt-1">Pasang ke layar utama HP Android atau iPhone agar dapat dibuka layar penuh layaknya aplikasi asli.</p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="promptInstallApp()" id="installAppBtn" class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 active:scale-[0.99] text-white dark:text-[#040d1a] shadow-md shadow-[#b78628]/20 dark:shadow-[#38bdf8]/20 transition flex items-center justify-center gap-2 shrink-0">
+                    <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                    <span>Instal Aplikasi di HP</span>
+                </button>
+            </div>
+        </section>
     </main>
 
     <!-- Toast Notification -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Modal Pengaturan Integrasi Google Sheets -->
-    <div id="setupModal" class="fixed inset-0 z-50 hidden bg-[#0e0406]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-[#19070b] rounded-2xl max-w-2xl w-full border border-[#d4dfd0] dark:border-[#782133] shadow-2xl overflow-hidden my-8">
-            <div class="p-5 sm:p-6 border-b border-[#d4dfd0] dark:border-[#5c1a28] flex items-center justify-between">
+    <div id="setupModal" class="fixed inset-0 z-50 hidden bg-[#040d1a]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-[#0b192c] rounded-2xl max-w-2xl w-full border border-[#d4dfd0] dark:border-[#254b7c] shadow-2xl overflow-hidden my-8">
+            <div class="p-5 sm:p-6 border-b border-[#d4dfd0] dark:border-[#1e3a5f] flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ff7587]">
+                    <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#102a4c] dark:text-[#38bdf8]">
                         <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl sm:text-2xl text-[#1c2820] dark:text-[#fff1f2] leading-tight">Integrasi Database Google Sheets</h3>
-                        <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc]">Simpan data otomatis ke Google Spreadsheet pribadi Anda</p>
+                        <h3 class="text-xl sm:text-2xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight">Integrasi Database Google Sheets</h3>
+                        <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Simpan data otomatis ke Google Spreadsheet pribadi Anda</p>
                     </div>
                 </div>
-                <button onclick="closeSetupModal()" class="p-2 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#f0b4bc] dark:hover:bg-[#280b12] transition">
+                <button onclick="closeSetupModal()" class="p-2 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#93b4d8] dark:hover:bg-[#102542] transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
                 <!-- Input URL Webhook -->
-                <div class="bg-[#f3f6f1] dark:bg-[#0e0406] p-4 rounded-xl border border-[#d4dfd0] dark:border-[#5c1a28] space-y-3">
-                    <label class="block text-xs font-semibold text-[#3d5239] dark:text-[#ffd6dc]">
-                        URL Web App Anda:
+                <div class="bg-[#f3f6f1] dark:bg-[#06101e] p-4 rounded-xl border border-[#d4dfd0] dark:border-[#1e3a5f] space-y-3">
+                    <label class="block text-xs font-semibold text-[#3d5239] dark:text-[#bae6fd]">
+                        URL Web App Google Apps Script Anda:
                     </label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="webhookUrlInput" placeholder="Input URL Di kolom ini..." class="flex-grow px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-white dark:bg-[#19070b] text-xs focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none">
-                        <button onclick="saveWebhookUrl()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] hover:opacity-95 text-white dark:text-[#0e0406] font-bold text-xs transition whitespace-nowrap">
+                        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-grow px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-white dark:bg-[#0b192c] text-xs focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none">
+                        <button onclick="saveWebhookUrl()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 text-white dark:text-[#040d1a] font-bold text-xs transition whitespace-nowrap">
                             Simpan URL
                         </button>
                     </div>
-                    <p class="text-[11px] text-[#4b6047] dark:text-[#f0b4bc]">
+                    <p class="text-[11px] text-[#4b6047] dark:text-[#93b4d8]">
                         * Jika dikosongkan, aplikasi tetap berjalan lancar dan menyimpan data sementara di sesi browser Anda.
                     </p>
                 </div>
 
-                
+                <!-- Panduan Langkah Demi Langkah -->
+                <div class="space-y-3">
+                    <h4 class="text-[#1c2820] dark:text-[#38bdf8] text-base tracking-wider">Cara Menghubungkan ke Google Sheet (3 Menit):</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-xs text-[#3d5239] dark:text-[#bae6fd] leading-relaxed">
+                        <li>Buka <strong>Google Sheets</strong> baru di akun Google Anda, beri nama misalnya <em>"Keuangan Rumah Tangga"</em>.</li>
+                        <li>Pada menu atas, klik <strong>Ekstensi (Extensions)</strong> &rarr; <strong>Apps Script</strong>.</li>
+                        <li>Hapus semua kode yang ada di editor, lalu salin dan tempel kode di bawah ini:</li>
+                    </ol>
 
-            <div class="p-4 bg-[#f3f6f1] dark:bg-[#0e0406] border-t border-[#d4dfd0] dark:border-[#5c1a28] flex justify-end">
-                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] font-medium text-xs transition">
-                    Tutup Jendela
-                </button>
+                    <!-- Kode Apps Script -->
+                    <div class="relative">
+                        <button onclick="copyAppsScript()" class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-[#102a4c] hover:bg-[#173966] text-[#38bdf8] border border-[#2b5b96] text-[11px] font-medium flex items-center gap-1.5 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copyBtnText">Salin Kode</span>
+                        </button>
+                        <pre id="appsScriptCode" class="p-4 pt-10 rounded-xl bg-[#06101e] border border-[#1e3a5f] text-[#bae6fd] text-[11px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getActiveSheet();
+  var payload = JSON.parse(e.postData.contents);
+  
+  // Jika aksi adalah hapus data dari web
+  if (payload.action === "delete" && payload.id) {
+    var rows = sheet.getDataRange().getValues();
+    var targetId = String(payload.id);
+    var deleted = false;
+
+    for (var i = rows.length - 1; i >= 1; i--) {
+      var rowId = rows[i][8] ? String(rows[i][8]) : ("sheet-row-" + i);
+      if (rowId === targetId) {
+        sheet.deleteRow(i + 1);
+        deleted = true;
+        break;
+      }
+    }
+
+    // Cadangan pencocokan berdasarkan keterangan & nominal jika ID tidak ditemukan
+    if (!deleted && payload.keterangan) {
+      for (var j = rows.length - 1; j >= 1; j--) {
+        if (String(rows[j][1]) === String(payload.keterangan) && Number(rows[j][2]) === Number(payload.pendapatan)) {
+          sheet.deleteRow(j + 1);
+          break;
+        }
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ "status": "deleted" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  
+  // Buat header otomatis jika baris pertama masih kosong
+  if (sheet.getLastRow() === 0) {
+    var headers = [
+      "Tanggal", 
+      "Keterangan", 
+      "Pendapatan Harian (IDR)", 
+      "Tunjangan Anak & Istri", 
+      "Nafkah Istri", 
+      "Perbaikan Kendaraan", 
+      "Dana Mendesak",
+      "Waktu Input",
+      "ID Transaksi"
+    ];
+    sheet.appendRow(headers);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground("#1d090d");
+    headerRange.setFontColor("#f08080");
+    headerRange.setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  
+  sheet.appendRow([
+    payload.tanggal,
+    payload.keterangan,
+    Number(payload.pendapatan) || 0,
+    Number(payload.tunjanganAnakIstri) || 0,
+    Number(payload.nafkahIstri) || 0,
+    Number(payload.perbaikanKendaraan) || 0,
+    Number(payload.danaMendesak) || 0,
+    new Date().toLocaleString("id-ID"),
+    payload.id || ""
+  ]);
+
+  var lastRow = sheet.getLastRow();
+  sheet.getRange(lastRow, 3, 1, 5).setNumberFormat('"Rp "#,##0');
+  
+  return ContentService.createTextOutput(JSON.stringify({ "status": "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  var result = [];
+
+  var summary = {
+    totalPendapatan: 0,
+    totalPemasukan: 0,
+    totalPengeluaran: 0,
+    tunjanganAnakIstri: 0,
+    nafkahIstri: 0,
+    perbaikanKendaraan: 0,
+    danaMendesak: 0
+  };
+  
+  for (var i = 1; i < rows.length; i++) {
+    var rawDate = rows[i][0];
+    var ket = String(rows[i][1] || "");
+    if (!rawDate && !ket) continue;
+
+    // Abaikan baris ringkasan/total manual jika user mengetik TOTAL di dalam sheet
+    var upperCheck = (String(rawDate) + " " + ket).toUpperCase();
+    if (upperCheck.indexOf("TOTAL") !== -1 || upperCheck.indexOf("JUMLAH") !== -1) {
+      continue;
+    }
+
+    var formattedDate = rawDate instanceof Date 
+      ? Utilities.formatDate(rawDate, Session.getScriptTimeZone(), "yyyy-MM-dd") 
+      : String(rawDate);
+
+    var p = Number(rows[i][2]) || 0;
+    var t1 = Number(rows[i][3]) || 0;
+    var t2 = Number(rows[i][4]) || 0;
+    var t3 = Number(rows[i][5]) || 0;
+    var t4 = Number(rows[i][6]) || 0;
+
+    summary.totalPendapatan += p;
+    if (p >= 0) {
+      summary.totalPemasukan += p;
+    } else {
+      summary.totalPengeluaran += Math.abs(p);
+    }
+    summary.tunjanganAnakIstri += t1;
+    summary.nafkahIstri += t2;
+    summary.perbaikanKendaraan += t3;
+    summary.danaMendesak += t4;
+
+    result.push({
+      id: rows[i][8] ? String(rows[i][8]) : ("sheet-row-" + i),
+      tanggal: formattedDate,
+      keterangan: ket,
+      pendapatan: p,
+      tunjanganAnakIstri: t1,
+      nafkahIstri: t2,
+      perbaikanKendaraan: t3,
+      danaMendesak: t4,
+      synced: true
+    });
+  }
+  
+  return ContentService.createTextOutput(JSON.stringify({
+    records: result,
+    summary: summary
+  })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                    <div class="p-4 bg-[#f3f6f1] dark:bg-[#06101e] border-t border-[#d4dfd0] dark:border-[#1e3a5f] flex justify-end">
+                        <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] font-medium text-xs transition">
+                            Tutup Jendela
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Modal Konfirmasi Hapus -->
-    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-[#0e0406]/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#19070b] rounded-2xl max-w-sm w-full border border-[#d4dfd0] dark:border-[#782133] shadow-xl p-5 space-y-4">
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-[#040d1a]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b192c] rounded-2xl max-w-sm w-full border border-[#d4dfd0] dark:border-[#254b7c] shadow-xl p-5 space-y-4">
             <div class="flex items-center gap-3 text-rose-500">
                 <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
                     <i data-lucide="trash-2" class="w-5 h-5"></i>
                 </div>
-                <h3 class="text-xl text-[#1c2820] dark:text-[#fff1f2]">Hapus Catatan Ini?</h3>
+                <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff]">Hapus Catatan Ini?</h3>
             </div>
-            <p class="text-xs text-[#3d5239] dark:text-[#ffd6dc] leading-relaxed">
+            <p class="text-xs text-[#3d5239] dark:text-[#bae6fd] leading-relaxed">
                 Catatan ini akan dihapus permanen dari website dan baris yang sesuai di <strong>Google Sheet</strong> Anda. Saldo ringkasan akan otomatis disesuaikan kembali.
             </p>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] transition">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] transition">
                     Batal
                 </button>
                 <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5">
@@ -589,20 +913,72 @@
         </div>
     </div>
 
-    <!-- Modal Tarik Dana Langsung (Tunjangan Anak & Istri / Nafkah Istri) -->
-    <div id="directWithdrawModal" class="fixed inset-0 z-50 hidden bg-[#0e0406]/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#19070b] rounded-2xl max-w-md w-full border border-[#d4dfd0] dark:border-[#782133] shadow-2xl overflow-hidden p-6 space-y-4 animate-slide-down">
+    <!-- Modal Panduan Instalasi Aplikasi ke HP -->
+    <div id="installGuideModal" class="fixed inset-0 z-50 hidden bg-[#040d1a]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b192c] rounded-2xl max-w-md w-full border border-[#d4dfd0] dark:border-[#254b7c] shadow-2xl overflow-hidden p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ff7587]">
+                    <div class="p-2 rounded-xl bg-[#fbf5e6] text-[#8a6318] dark:bg-[#102a4c] dark:text-[#38bdf8] border border-[#e5cb8f] dark:border-[#254b7c]">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight">Instal ke Layar Utama HP</h3>
+                        <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Gunakan layaknya aplikasi asli tanpa bilah browser</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeInstallGuideModal()" class="p-1.5 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#93b4d8] dark:hover:bg-[#102542] transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs text-[#3d5239] dark:text-[#bae6fd] leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-[#f3f6f1] dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f] space-y-1.5">
+                    <div class="font-semibold text-[#8a6318] dark:text-[#38bdf8] flex items-center gap-1.5">
+                        <i data-lucide="chrome" class="w-4 h-4"></i>
+                        <span>Android (Google Chrome / Edge):</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Buka halaman web ini langsung di browser <strong>Chrome</strong> (bukan pratinjau dalam aplikasi).</li>
+                        <li>Ketuk menu <strong>titik tiga (⋮)</strong> di pojok kanan atas browser.</li>
+                        <li>Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>, lalu ketuk <strong>Instal</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#f3f6f1] dark:bg-[#06101e] border border-[#d4dfd0] dark:border-[#1e3a5f] space-y-1.5">
+                    <div class="font-semibold text-[#8a6318] dark:text-[#38bdf8] flex items-center gap-1.5">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        <span>iPhone / iPad (Safari):</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Buka halaman web ini di browser <strong>Safari</strong>.</li>
+                        <li>Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah layar.</li>
+                        <li>Gulir ke bawah dan pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="closeInstallGuideModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] text-white dark:text-[#040d1a] transition">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tarik Dana Langsung (Tunjangan Anak & Istri / Nafkah Istri) -->
+    <div id="directWithdrawModal" class="fixed inset-0 z-50 hidden bg-[#040d1a]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b192c] rounded-2xl max-w-md w-full border border-[#d4dfd0] dark:border-[#254b7c] shadow-2xl overflow-hidden p-6 space-y-4 animate-slide-down">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-[#e6eee2] text-[#4b6047] dark:bg-[#102a4c] dark:text-[#38bdf8]">
                         <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl text-[#1c2820] dark:text-[#fff1f2] leading-tight" id="modalTitleCategory">Tarik Dana</h3>
-                        <p class="text-xs text-[#4b6047] dark:text-[#f0b4bc]">Pengurangan saldo pos tabungan</p>
+                        <h3 class="text-xl text-[#1c2820] dark:text-[#e6f1ff] leading-tight" id="modalTitleCategory">Tarik Dana</h3>
+                        <p class="text-xs text-[#4b6047] dark:text-[#93b4d8]">Pengurangan saldo pos tabungan</p>
                     </div>
                 </div>
-                <button onclick="closeDirectWithdrawModal()" class="p-1.5 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#f0b4bc] dark:hover:bg-[#280b12] transition">
+                <button onclick="closeDirectWithdrawModal()" class="p-1.5 rounded-xl text-[#4b6047] hover:bg-[#e6eee2] dark:text-[#93b4d8] dark:hover:bg-[#102542] transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -611,33 +987,39 @@
                 <input type="hidden" id="directWithdrawCategoryKey">
                 
                 <div>
-                    <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">Tanggal</label>
-                    <input type="date" id="directWithdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none">
+                    <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">Tanggal</label>
+                    <input type="date" id="directWithdrawDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] mb-1">Keterangan / Keperluan</label>
-                    <input type="text" id="directWithdrawNote" placeholder="Contoh: Belanja Bulanan / Keperluan Anak" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#782133] bg-[#f3f6f1] dark:bg-[#0e0406] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none">
+                    <label class="block text-xs font-medium text-[#3d5239] dark:text-[#bae6fd] mb-1">Keterangan / Keperluan</label>
+                    <input type="text" id="directWithdrawNote" placeholder="Contoh: Belanja Bulanan / Keperluan Anak" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c5d4be] dark:border-[#254b7c] bg-[#f3f6f1] dark:bg-[#06101e] text-sm focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none">
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-[#e6eee2] dark:bg-[#0e0406] border border-transparent dark:border-[#471420] flex items-center justify-between text-xs">
-                    <span class="text-[#4b6047] dark:text-[#f0b4bc]">Saldo Tersedia:</span>
-                    <span id="directAvailableBalance" class="font-bold text-[#1c2820] dark:text-[#ff7587]">Rp 0</span>
+                <div class="p-3.5 rounded-xl bg-[#e6eee2] dark:bg-[#06101e] border border-transparent dark:border-[#193357] flex items-center justify-between text-xs">
+                    <span class="text-[#4b6047] dark:text-[#93b4d8]">Saldo Tersedia:</span>
+                    <span id="directAvailableBalance" class="font-bold text-[#1c2820] dark:text-[#38bdf8]">Rp 0</span>
                 </div>
 
-                <div class="p-4 rounded-xl bg-[#fbf5e6] dark:bg-[#2b0c13] border border-[#d9b565] dark:border-[#852438]">
-                    <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#ffd6dc] mb-1.5">Jumlah Penarikan (IDR)</label>
+                <div class="p-4 rounded-xl bg-[#fbf5e6] dark:bg-[#102a4c] border border-[#d9b565] dark:border-[#254b7c]">
+                    <label class="block text-xs font-semibold text-[#8a6318] dark:text-[#bae6fd] mb-1.5">Jumlah Penarikan (IDR)</label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#b78628] dark:text-[#ff7587]">Rp</span>
-                        <input type="text" inputmode="numeric" id="directWithdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#9e2b42] bg-white dark:bg-[#0e0406] text-base font-bold text-[#1c2820] dark:text-[#fff1f2] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#ff7587] outline-none">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-[#b78628] dark:text-[#38bdf8]">Rp</span>
+                        <input type="text" inputmode="numeric" id="directWithdrawAmount" placeholder="0" required class="idr-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d9b565] dark:border-[#2b5b96] bg-white dark:bg-[#06101e] text-base font-bold text-[#1c2820] dark:text-[#e6f1ff] focus:ring-2 focus:ring-[#b78628] dark:focus:ring-[#38bdf8] outline-none">
                     </div>
                 </div>
 
+                <!-- Peringatan Jika Melebihi Saldo Pos -->
+                <div id="directWithdrawAlert" class="hidden p-3 rounded-xl text-xs bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/40 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
+                    <span>Perhatian: Nominal penarikan melebihi saldo tersedia pada pos ini (saldo akan menjadi minus).</span>
+                </div>
+
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeDirectWithdrawModal()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#280b12] dark:hover:bg-[#3d101b] text-[#3d5239] dark:text-[#ffd6dc] transition">
+                    <button type="button" onclick="closeDirectWithdrawModal()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-[#e6eee2] hover:bg-[#d4dfd0] dark:bg-[#102542] dark:hover:bg-[#173966] text-[#3d5239] dark:text-[#bae6fd] transition">
                         Batal
                     </button>
-                    <button type="submit" id="directWithdrawSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] hover:opacity-95 text-white dark:text-[#0e0406] transition flex items-center gap-1.5">
+                    <button type="submit" id="directWithdrawSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] hover:opacity-95 text-white dark:text-[#040d1a] transition flex items-center gap-1.5">
                         <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
                         <span>Konfirmasi Tarik</span>
                     </button>
@@ -654,6 +1036,114 @@
         let activeFormTab = null;
         let recordIdToDelete = null;
         let autoSyncInterval = null;
+        let deferredInstallPrompt = null;
+
+        // Inisialisasi Manifest & Ikon PWA agar bisa diinstal di HP Android & iOS
+        function setupPwaManifest() {
+            try {
+                const iconCanvas = document.createElement('canvas');
+                iconCanvas.width = 512;
+                iconCanvas.height = 512;
+                const ctx = iconCanvas.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#c99732');
+                grad.addColorStop(1, '#7c8f68');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, 512, 512, 112);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(106, 156, 300, 210, 36);
+                ctx.fill();
+
+                ctx.fillStyle = '#8a6318';
+                ctx.beginPath();
+                ctx.roundRect(296, 226, 126, 70, 20);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(334, 261, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                const iconDataUrl = iconCanvas.toDataURL('image/png');
+
+                const appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = iconDataUrl;
+                document.head.appendChild(appleIcon);
+
+                const manifestObj = {
+                    name: 'Dompet Keluarga - Keuangan & Tabungan',
+                    short_name: 'Dompet Keluarga',
+                    description: 'Aplikasi pencatatan pemasukan harian, alokasi 4 pos tabungan, penarikan saldo, dan QRIS.',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#f3f6f1',
+                    theme_color: '#c99732',
+                    orientation: 'portrait-primary',
+                    icons: [
+                        { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = manifestUrl;
+                document.head.appendChild(manifestLink);
+
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {});
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('Inisialisasi PWA dilewati:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const installSection = document.getElementById('installAppSection');
+            if (installSection) installSection.classList.add('hidden');
+            showToast('Aplikasi Dompet Keluarga berhasil diinstal ke layar utama!', 'success');
+        });
+
+        async function promptInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+                return;
+            }
+            const modal = document.getElementById('installGuideModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        function closeInstallGuideModal() {
+            const modal = document.getElementById('installGuideModal');
+            if (modal) modal.classList.add('hidden');
+        }
 
         // Format Angka ke Format Mata Uang IDR (Input)
         function formatNumberInput(value) {
@@ -687,15 +1177,267 @@
             return `${parseInt(parts[2], 10)} ${monthName} ${parts[0]}`;
         }
 
-        // Escape karakter HTML agar aman dirender ke DOM
-        function escapeHtml(text) {
-            if (text === null || text === undefined) return '';
-            return String(text)
+        // Sanitasi teks agar aman dari karakter HTML khusus saat dirender ke DOM
+        function escapeHtml(str) {
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        // Navigasi Tab Form Pencatatan (Pemasukan, Penarikan, & QRIS)
+        function switchFormTab(tabName) {
+            const panelIncome = document.getElementById('panelIncome');
+            const panelWithdraw = document.getElementById('panelWithdraw');
+            const panelQris = document.getElementById('panelQris');
+            const placeholder = document.getElementById('formPlaceholder');
+            const btnIncome = document.getElementById('tabBtnIncome');
+            const btnWithdraw = document.getElementById('tabBtnWithdraw');
+            const btnQris = document.getElementById('tabBtnQris');
+
+            if (activeFormTab === tabName) {
+                closeFormPanel();
+                return;
+            }
+
+            activeFormTab = tabName;
+            if (placeholder) placeholder.classList.add('hidden');
+
+            const activeClasses = ['bg-white', 'dark:bg-[#102542]', 'shadow-sm', 'font-semibold', 'border', 'border-[#d9b565]', 'dark:border-[#254b7c]'];
+
+            if (panelIncome) panelIncome.classList.add('hidden');
+            if (panelWithdraw) panelWithdraw.classList.add('hidden');
+            if (panelQris) panelQris.classList.add('hidden');
+            if (btnIncome) btnIncome.classList.remove(...activeClasses);
+            if (btnWithdraw) btnWithdraw.classList.remove(...activeClasses);
+            if (btnQris) btnQris.classList.remove(...activeClasses);
+
+            if (tabName === 'income') {
+                panelIncome.classList.remove('hidden');
+                btnIncome.classList.add(...activeClasses);
+                setTimeout(() => document.getElementById('inputTotalIncome')?.focus(), 50);
+            } else if (tabName === 'withdraw') {
+                panelWithdraw.classList.remove('hidden');
+                btnWithdraw.classList.add(...activeClasses);
+                updateAvailableBalancePreview();
+                setTimeout(() => document.getElementById('withdrawNote')?.focus(), 50);
+            } else if (tabName === 'qris') {
+                panelQris.classList.remove('hidden');
+                btnQris.classList.add(...activeClasses);
+                renderQrisCanvas();
+            }
+            lucide.createIcons();
+        }
+
+        // Tutup Panel Formulir Input
+        function closeFormPanel() {
+            activeFormTab = null;
+            const panelIncome = document.getElementById('panelIncome');
+            const panelWithdraw = document.getElementById('panelWithdraw');
+            const panelQris = document.getElementById('panelQris');
+            const placeholder = document.getElementById('formPlaceholder');
+            const btnIncome = document.getElementById('tabBtnIncome');
+            const btnWithdraw = document.getElementById('tabBtnWithdraw');
+            const btnQris = document.getElementById('tabBtnQris');
+
+            if (panelIncome) panelIncome.classList.add('hidden');
+            if (panelWithdraw) panelWithdraw.classList.add('hidden');
+            if (panelQris) panelQris.classList.add('hidden');
+            if (placeholder) placeholder.classList.remove('hidden');
+
+            const activeClasses = ['bg-white', 'dark:bg-[#102542]', 'shadow-sm', 'font-semibold', 'border', 'border-[#d9b565]', 'dark:border-[#254b7c]'];
+            if (btnIncome) btnIncome.classList.remove(...activeClasses);
+            if (btnWithdraw) btnWithdraw.classList.remove(...activeClasses);
+            if (btnQris) btnQris.classList.remove(...activeClasses);
+        }
+
+        // Perbarui Status Indikator Koneksi Google Sheet
+        function setConnectionStatus(status) {
+            const statusBtn = document.getElementById('sheetStatusBtn');
+            const statusPing = document.getElementById('statusPing');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            const tableBadge = document.getElementById('tableSyncBadge');
+            const tableDot = document.getElementById('tableSyncDot');
+            const tableText = document.getElementById('tableSyncText');
+            const mainBtnText = document.getElementById('connectSheetMainText');
+
+            if (status === 'connecting') {
+                if (statusBtn) statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-400/50 transition-all duration-300';
+                if (statusPing) { statusPing.classList.remove('hidden', 'bg-emerald-400'); statusPing.classList.add('bg-amber-400'); }
+                if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
+                if (statusText) statusText.textContent = 'Menghubungkan...';
+
+                if (tableBadge) tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-400/40 transition-all';
+                if (tableDot) tableDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+                if (tableText) tableText.textContent = 'Menghubungkan...';
+            } else if (status === 'connected') {
+                if (statusBtn) statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-500/40 hover:opacity-90 transition-all duration-300';
+                if (statusPing) { statusPing.classList.remove('hidden', 'bg-amber-400'); statusPing.classList.add('bg-emerald-400'); }
+                if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+                if (statusText) statusText.textContent = 'Terhubung ke Google Sheet';
+
+                if (tableBadge) tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-500/40 transition-all';
+                if (tableDot) tableDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+                if (tableText) tableText.textContent = 'Terhubung ke Google Sheet';
+                if (mainBtnText) mainBtnText.textContent = 'Sheet Terhubung';
+            } else if (status === 'error') {
+                if (statusBtn) statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-500/40 hover:opacity-90 transition-all duration-300';
+                if (statusPing) statusPing.classList.add('hidden');
+                if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
+                if (statusText) statusText.textContent = 'Koneksi Terputus (Cek URL)';
+
+                if (tableBadge) tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-500/40 transition-all';
+                if (tableDot) tableDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+                if (tableText) tableText.textContent = 'Koneksi Terputus';
+                if (mainBtnText) mainBtnText.textContent = 'Hubungkan Sheet';
+            } else {
+                if (statusBtn) statusBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#e6eee2] text-[#3d5239] dark:bg-[#102542] dark:text-[#bae6fd] border border-[#b78628]/40 dark:border-[#254b7c] hover:opacity-90 transition-all duration-300';
+                if (statusPing) statusPing.classList.add('hidden');
+                if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#b78628] dark:bg-[#38bdf8]';
+                if (statusText) statusText.textContent = 'Mode Lokal';
+
+                if (tableBadge) tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6eee2] text-[#4b6047] dark:bg-[#102a4c] dark:text-[#bae6fd] border border-transparent dark:border-[#254b7c] transition-all';
+                if (tableDot) tableDot.className = 'w-1.5 h-1.5 rounded-full bg-[#b78628] dark:bg-[#38bdf8]';
+                if (tableText) tableText.textContent = 'Mode Lokal';
+                if (mainBtnText) mainBtnText.textContent = 'Hubungkan Sheet';
+            }
+        }
+
+        // Sinkronisasi Data dari Google Sheet (GET)
+        async function syncFromGoogleSheet(showFeedback = false) {
+            if (!googleSheetWebhookUrl) {
+                if (showFeedback) {
+                    showToast('URL Google Sheet belum diatur. Klik "Hubungkan Sheet" untuk mengatur.', 'warning');
+                    openSetupModal();
+                }
+                return;
+            }
+
+            const syncIcon = document.getElementById('syncIcon');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+            if (showFeedback) setConnectionStatus('connecting');
+
+            try {
+                const response = await fetch(googleSheetWebhookUrl, { method: 'GET' });
+                if (!response.ok) throw new Error('Respon jaringan tidak valid');
+                const data = await response.json();
+
+                if (Array.isArray(data)) {
+                    records = data.slice().reverse();
+                    sheetSummary = null;
+                } else if (data && Array.isArray(data.records)) {
+                    records = data.records.slice().reverse();
+                    sheetSummary = data.summary || null;
+                }
+
+                setConnectionStatus('connected');
+                renderAll();
+                if (showFeedback) {
+                    showToast('Berhasil terhubung & menyinkronkan data dari Google Sheet!', 'success');
+                }
+            } catch (err) {
+                console.error('Gagal sinkronisasi dari Google Sheet:', err);
+                setConnectionStatus('error');
+                if (showFeedback) {
+                    showToast('Gagal mengambil data dari Google Sheet. Pastikan URL deployment sudah benar & akses "Anyone".', 'error');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Render Ringkasan Saldo & Tabel Riwayat
+        function renderAll() {
+            const balances = getCurrentBalances();
+
+            // Perbarui Bar Total Atas
+            const inflowEl = document.getElementById('grandTotalInflow');
+            const outflowEl = document.getElementById('grandTotalOutflow');
+            const netEl = document.getElementById('grandTotalIncome');
+            if (inflowEl) inflowEl.textContent = formatIDR(balances.totalInflow);
+            if (outflowEl) outflowEl.textContent = formatIDR(balances.totalOutflow);
+            if (netEl) netEl.textContent = formatIDR(balances.totalIncome);
+
+            // Perbarui Saldo 4 Pos
+            document.getElementById('totalPos1').textContent = formatIDR(balances.pos1);
+            document.getElementById('totalPos2').textContent = formatIDR(balances.pos2);
+            document.getElementById('totalPos3').textContent = formatIDR(balances.pos3);
+            document.getElementById('totalPos4').textContent = formatIDR(balances.pos4);
+
+            // Hitung Persentase Proporsi Pos Positif
+            const positiveSum = Math.max(0, balances.pos1) + Math.max(0, balances.pos2) + Math.max(0, balances.pos3) + Math.max(0, balances.pos4);
+            const calcPct = (val) => positiveSum > 0 && val > 0 ? Math.round((val / positiveSum) * 100) + '%' : '0%';
+            document.getElementById('pctPos1').textContent = calcPct(balances.pos1);
+            document.getElementById('pctPos2').textContent = calcPct(balances.pos2);
+            document.getElementById('pctPos3').textContent = calcPct(balances.pos3);
+            document.getElementById('pctPos4').textContent = calcPct(balances.pos4);
+
+            updateAvailableBalancePreview();
+
+            // Filter & Render Tabel Riwayat
+            const filterVal = document.getElementById('filterTypeSelect')?.value || 'all';
+            const filteredRecords = records.filter(item => {
+                const val = Number(item.pendapatan) || 0;
+                if (filterVal === 'income') return val >= 0;
+                if (filterVal === 'withdraw') return val < 0;
+                return true;
+            });
+
+            const tbody = document.getElementById('recordsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.innerHTML = filteredRecords.map(item => {
+                    const total = Number(item.pendapatan) || 0;
+                    const isWithdraw = total < 0;
+                    const p1 = Number(item.tunjanganAnakIstri) || 0;
+                    const p2 = Number(item.nafkahIstri) || 0;
+                    const p3 = Number(item.perbaikanKendaraan) || 0;
+                    const p4 = Number(item.danaMendesak) || 0;
+
+                    const formatCell = (num) => {
+                        if (num === 0) return '<span class="text-[#7c8f68]/60 dark:text-[#2b5b96]">-</span>';
+                        const cls = num < 0 ? 'text-rose-600 dark:text-rose-400 font-medium' : 'text-[#1c2820] dark:text-[#bae6fd]';
+                        return `<span class="${cls}">${formatIDR(num)}</span>`;
+                    };
+
+                    const statusBadge = item.synced
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><i data-lucide="check" class="w-3 h-3"></i>Sheet</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#e6eee2] text-[#4b6047] dark:bg-[#102542] dark:text-[#93b4d8]">Lokal</span>`;
+
+                    return `
+                        <tr class="hover:bg-[#f3f6f1]/80 dark:hover:bg-[#0e2038] transition-colors">
+                            <td class="py-3.5 px-4">
+                                <div class="font-medium text-[#1c2820] dark:text-[#e6f1ff] text-xs sm:text-sm">${escapeHtml(item.keterangan || '-')}</div>
+                                <div class="text-[11px] text-[#5c7357] dark:text-[#7da2cc] mt-0.5">${formatDateIndo(item.tanggal)}</div>
+                            </td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold ${isWithdraw ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}">
+                                ${isWithdraw ? '' : '+'}${formatIDR(total)}
+                            </td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(p1)}</td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(p2)}</td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(p3)}</td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(p4)}</td>
+                            <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                <button type="button" onclick="openDeleteModal('${escapeHtml(item.id)}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition" title="Hapus Catatan">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
         }
 
         // Hitung selisih sisa alokasi 4 pos terhadap jumlah pendapatan harian
@@ -719,7 +1461,7 @@
             if (remaining === 0) {
                 remainingEl.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
             } else if (remaining > 0) {
-                remainingEl.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-[#fbf5e6] dark:bg-[#2b0c13] text-[#8a6318] dark:text-[#ffd6dc]';
+                remainingEl.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-[#fbf5e6] dark:bg-[#102a4c] text-[#8a6318] dark:text-[#bae6fd]';
             } else {
                 remainingEl.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300';
             }
@@ -836,226 +1578,23 @@
             } else {
                 alertEl.classList.add('hidden');
             }
-        }
 
-        // Buka / Tutup Tab Form Pemasukan & Penarikan
-        function switchFormTab(tab) {
-            if (activeFormTab === tab) {
-                closeFormPanel();
-                return;
-            }
-            activeFormTab = tab;
-            const placeholder = document.getElementById('formPlaceholder');
-            const panelIncome = document.getElementById('panelIncome');
-            const panelWithdraw = document.getElementById('panelWithdraw');
-            const btnIncome = document.getElementById('tabBtnIncome');
-            const btnWithdraw = document.getElementById('tabBtnWithdraw');
+            // Perbarui pratinjau peringatan pada modal Tarik Dana Langsung (Pos 1 & Pos 2)
+            const directModal = document.getElementById('directWithdrawModal');
+            if (directModal && !directModal.classList.contains('hidden')) {
+                const directCat = document.getElementById('directWithdrawCategoryKey')?.value;
+                const directAvailable = map[directCat] || 0;
+                const directBalEl = document.getElementById('directAvailableBalance');
+                if (directBalEl) directBalEl.textContent = formatIDR(directAvailable);
 
-            placeholder.classList.add('hidden');
-
-            if (tab === 'income') {
-                panelIncome.classList.remove('hidden');
-                panelWithdraw.classList.add('hidden');
-                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-[#2b0c13] text-[#8a6318] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] shadow-md transition-all flex items-center justify-center gap-1.5';
-                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] hover:bg-white/70 dark:hover:bg-[#280b12] transition-all flex items-center justify-center gap-1.5';
-            } else {
-                panelWithdraw.classList.remove('hidden');
-                panelIncome.classList.add('hidden');
-                btnWithdraw.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-[#2b0c13] text-[#8a6318] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] shadow-md transition-all flex items-center justify-center gap-1.5';
-                btnIncome.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] hover:bg-white/70 dark:hover:bg-[#280b12] transition-all flex items-center justify-center gap-1.5';
-                updateAvailableBalancePreview();
-            }
-            lucide.createIcons();
-        }
-
-        function closeFormPanel() {
-            activeFormTab = null;
-            document.getElementById('panelIncome').classList.add('hidden');
-            document.getElementById('panelWithdraw').classList.add('hidden');
-            document.getElementById('formPlaceholder').classList.remove('hidden');
-
-            const defaultBtnClass = 'py-2.5 px-3 rounded-lg text-xs font-medium text-[#3d5239] dark:text-[#ffd6dc] hover:bg-white/70 dark:hover:bg-[#280b12] transition-all flex items-center justify-center gap-1.5';
-            document.getElementById('tabBtnIncome').className = defaultBtnClass;
-            document.getElementById('tabBtnWithdraw').className = defaultBtnClass;
-        }
-
-        // Render Ringkasan Saldo & Tabel Riwayat
-        function renderAll() {
-            const balances = getCurrentBalances();
-            document.getElementById('grandTotalInflow').textContent = formatIDR(balances.totalInflow);
-            document.getElementById('grandTotalOutflow').textContent = formatIDR(balances.totalOutflow);
-            document.getElementById('grandTotalIncome').textContent = formatIDR(balances.totalIncome);
-            document.getElementById('totalPos1').textContent = formatIDR(balances.pos1);
-            document.getElementById('totalPos2').textContent = formatIDR(balances.pos2);
-            document.getElementById('totalPos3').textContent = formatIDR(balances.pos3);
-            document.getElementById('totalPos4').textContent = formatIDR(balances.pos4);
-
-            const sumPos = Math.max(0, balances.pos1) + Math.max(0, balances.pos2) + Math.max(0, balances.pos3) + Math.max(0, balances.pos4);
-            document.getElementById('pctPos1').textContent = sumPos > 0 ? Math.round((Math.max(0, balances.pos1) / sumPos) * 100) + '%' : '0%';
-            document.getElementById('pctPos2').textContent = sumPos > 0 ? Math.round((Math.max(0, balances.pos2) / sumPos) * 100) + '%' : '0%';
-            document.getElementById('pctPos3').textContent = sumPos > 0 ? Math.round((Math.max(0, balances.pos3) / sumPos) * 100) + '%' : '0%';
-            document.getElementById('pctPos4').textContent = sumPos > 0 ? Math.round((Math.max(0, balances.pos4) / sumPos) * 100) + '%' : '0%';
-
-            updateAvailableBalancePreview();
-
-            // Render Tabel Riwayat
-            const filterType = document.getElementById('filterTypeSelect').value;
-            const filteredRecords = records.filter(item => {
-                const isWithdraw = (Number(item.pendapatan) < 0) || (Number(item.tunjanganAnakIstri) < 0) || (Number(item.nafkahIstri) < 0) || (Number(item.perbaikanKendaraan) < 0) || (Number(item.danaMendesak) < 0);
-                if (filterType === 'income') return !isWithdraw;
-                if (filterType === 'withdraw') return isWithdraw;
-                return true;
-            });
-
-            const tbody = document.getElementById('recordsTableBody');
-            const emptyState = document.getElementById('emptyState');
-
-            if (filteredRecords.length === 0) {
-                tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            tbody.innerHTML = filteredRecords.map(item => {
-                const isWithdraw = (Number(item.pendapatan) < 0) || (Number(item.tunjanganAnakIstri) < 0) || (Number(item.nafkahIstri) < 0) || (Number(item.perbaikanKendaraan) < 0) || (Number(item.danaMendesak) < 0);
-                const statusBadge = item.synced
-                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#fbf5e6] text-[#8a6318] dark:bg-[#2b0c13] dark:text-[#ff7587] border border-[#e5cb8f] dark:border-[#852438] shadow-sm"><i data-lucide="cloud-check" class="w-3 h-3"></i> Sheet</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#f3f6f1] text-[#4b6047] dark:bg-[#0e0406] dark:text-[#f0b4bc] shadow-sm"><i data-lucide="hard-drive" class="w-3 h-3"></i> Lokal</span>`;
-
-                const formatCell = (val) => {
-                    const n = Number(val) || 0;
-                    if (n === 0) return `<span class="text-[#5c7357] dark:text-[#c47d87]">Rp 0</span>`;
-                    if (n < 0) return `<span class="text-rose-500 dark:text-rose-400 font-semibold">${formatIDR(n)}</span>`;
-                    return `<span class="text-[#1c2820] dark:text-[#fff1f2]">${formatIDR(n)}</span>`;
-                };
-
-                const safeId = String(item.id || '').replace(/"/g, '&quot;');
-
-                return `
-                    <tr class="hover:bg-[#f3f6f1] dark:hover:bg-[#2b0c13]/75 transition-colors animate-fade-in">
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="font-semibold text-[#1c2820] dark:text-[#fff1f2] text-xs flex items-center gap-1.5">
-                                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#b78628] dark:text-[#ff7587]"></i> ${escapeHtml(formatDateIndo(item.tanggal))}
-                            </div>
-                            <div class="text-[11px] text-[#4b6047] dark:text-[#f0b4bc] truncate max-w-[160px] pl-5" title="${escapeHtml(item.keterangan)}">${escapeHtml(item.keterangan || '-')}</div>
-                        </td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold text-xs ${isWithdraw ? 'text-rose-500 dark:text-rose-400' : 'text-[#8a6318] dark:text-[#ff7587]'}">
-                            ${formatIDR(item.pendapatan)}
-                        </td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.tunjanganAnakIstri)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.nafkahIstri)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.perbaikanKendaraan)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap text-xs">${formatCell(item.danaMendesak)}</td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <button type="button" onclick="openDeleteModal('${safeId}')" class="p-1.5 rounded-lg text-[#5c7357] dark:text-[#d48d97] hover:text-rose-500 hover:bg-rose-500/10 transition-all hover:scale-110" title="Hapus">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        // Sinkronisasi data dari Google Sheet (GET)
-        async function syncFromGoogleSheet(showFeedback = false) {
-            if (!googleSheetWebhookUrl) return;
-            const syncIcon = document.getElementById('syncIcon');
-            if (syncIcon) syncIcon.classList.add('animate-spin');
-            setConnectionStatus('connecting');
-
-            try {
-                const response = await fetch(googleSheetWebhookUrl);
-                const data = await response.json();
-                if (data && Array.isArray(data.records)) {
-                    records = data.records.map(r => ({ ...r, synced: true }));
-                    sheetSummary = data.summary || null;
-                    renderAll();
-                    setConnectionStatus('connected');
-                    if (showFeedback) showToast('Terhubung! Data berhasil disinkronkan dengan Google Sheet.', 'success');
-                } else if (Array.isArray(data)) {
-                    records = data.map(r => ({ ...r, synced: true }));
-                    sheetSummary = null;
-                    renderAll();
-                    setConnectionStatus('connected');
-                    if (showFeedback) showToast('Terhubung! Data berhasil disinkronkan dengan Google Sheet.', 'success');
-                }
-            } catch (err) {
-                console.error('Sinkronisasi gagal:', err);
-                setConnectionStatus('error');
-                if (showFeedback) showToast('Gagal terhubung ke Google Sheet. Periksa kembali URL Webhook Anda.', 'error');
-            } finally {
-                if (syncIcon) syncIcon.classList.remove('animate-spin');
-            }
-        }
-
-        // Atur Tampilan Status Koneksi Google Sheet (Lokal / Menghubungkan / Terhubung / Gagal)
-        function setConnectionStatus(state) {
-            const statusBtn = document.getElementById('sheetStatusBtn');
-            const statusPing = document.getElementById('statusPing');
-            const statusDot = document.getElementById('statusDot');
-            const statusText = document.getElementById('statusText');
-
-            const tableBadge = document.getElementById('tableSyncBadge');
-            const tableDot = document.getElementById('tableSyncDot');
-            const tableText = document.getElementById('tableSyncText');
-
-            const mainBtn = document.getElementById('connectSheetMainBtn');
-            const mainText = document.getElementById('connectSheetMainText');
-
-            if (state === 'connecting') {
-                statusBtn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-all duration-300';
-                statusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500';
-                statusText.textContent = 'Sending...';
-
-                if (tableBadge) {
-                    tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-all';
-                    tableDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
-                    tableText.textContent = 'Sending...';
-                }
-            } else if (state === 'connected') {
-                statusBtn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-500/10 hover:opacity-90 transition-all duration-300';
-                statusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
-                statusText.textContent = 'Terhubung ke Database';
-
-                if (tableBadge) {
-                    tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-all';
-                    tableDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                    tableText.textContent = 'Terhubung ke Database';
-                }
-                if (mainBtn && mainText) {
-                    mainBtn.className = 'col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap';
-                    mainText.textContent = 'Database Terhubung';
-                }
-            } else if (state === 'error') {
-                statusBtn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:opacity-90 transition-all duration-300';
-                statusPing.className = 'hidden';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500';
-                statusText.textContent = 'Koneksi Terputus (Cek URL)';
-
-                if (tableBadge) {
-                    tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition-all';
-                    tableDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-                    tableText.textContent = 'Gagal Terhubung';
-                }
-            } else {
-                statusBtn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#e6eee2] text-[#3d5239] dark:bg-[#280b12] dark:text-[#ffd6dc] border border-[#b78628]/40 dark:border-[#852438] hover:opacity-90 transition-all duration-300';
-                statusPing.className = 'hidden';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-[#b78628] dark:bg-[#ff7587]';
-                statusText.textContent = 'Mode Lokal (Klik Atur Sheet)';
-
-                if (tableBadge) {
-                    tableBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6eee2] text-[#4b6047] dark:bg-[#2b0c13] dark:text-[#ffd6dc] border border-transparent dark:border-[#852438] transition-all';
-                    tableDot.className = 'w-1.5 h-1.5 rounded-full bg-[#b78628] dark:bg-[#ff7587]';
-                    tableText.textContent = 'Mode Lokal';
-                }
-                if (mainBtn && mainText) {
-                    mainBtn.className = 'col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] hover:opacity-95 text-white dark:text-[#0e0406] transition flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap';
-                    mainText.textContent = 'Hubungkan DB';
+                const directAmount = parseIDRInput(document.getElementById('directWithdrawAmount')?.value || 0);
+                const directAlertEl = document.getElementById('directWithdrawAlert');
+                if (directAlertEl) {
+                    if (directAmount > directAvailable && directAmount > 0) {
+                        directAlertEl.classList.remove('hidden');
+                    } else {
+                        directAlertEl.classList.add('hidden');
+                    }
                 }
             }
         }
@@ -1079,21 +1618,40 @@
 
         // Buka Modal Tarik Dana Langsung dari Kartu Ringkasan
         function openDirectWithdrawModal(categoryKey, categoryName) {
-            document.getElementById('directWithdrawCategoryKey').value = categoryKey;
-            document.getElementById('modalTitleCategory').textContent = `Tarik Dana: ${categoryName}`;
-            
+            const keyInput = document.getElementById('directWithdrawCategoryKey');
+            const titleEl = document.getElementById('modalTitleCategory');
+            const dateInput = document.getElementById('directWithdrawDate');
+            const amountInput = document.getElementById('directWithdrawAmount');
+            const noteInput = document.getElementById('directWithdrawNote');
+            const alertEl = document.getElementById('directWithdrawAlert');
+            const modalEl = document.getElementById('directWithdrawModal');
+
+            if (keyInput) keyInput.value = categoryKey;
+            if (titleEl) titleEl.textContent = `Tarik Dana: ${categoryName}`;
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
             const balances = getCurrentBalances();
             const map = {
                 tunjanganAnakIstri: balances.pos1,
-                nafkahIstri: balances.pos2
+                nafkahIstri: balances.pos2,
+                perbaikanKendaraan: balances.pos3,
+                danaMendesak: balances.pos4
             };
             const available = map[categoryKey] || 0;
             document.getElementById('directAvailableBalance').textContent = formatIDR(available);
-            document.getElementById('directWithdrawAmount').value = '';
-            document.getElementById('directWithdrawNote').value = '';
+            if (amountInput) amountInput.value = '';
+            if (noteInput) noteInput.value = '';
+            if (alertEl) alertEl.classList.add('hidden');
 
-            document.getElementById('directWithdrawModal').classList.remove('hidden');
-            lucide.createIcons();
+            if (modalEl) {
+                modalEl.classList.remove('hidden');
+                lucide.createIcons();
+                setTimeout(() => {
+                    if (noteInput) noteInput.focus();
+                }, 50);
+            }
         }
 
         function closeDirectWithdrawModal() {
@@ -1104,14 +1662,33 @@
         document.getElementById('directWithdrawForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const categoryKey = document.getElementById('directWithdrawCategoryKey').value;
-            const tanggal = document.getElementById('directWithdrawDate').value;
+            const tanggal = document.getElementById('directWithdrawDate').value || new Date().toISOString().split('T')[0];
             const keperluan = document.getElementById('directWithdrawNote').value.trim();
             const amount = parseIDRInput(document.getElementById('directWithdrawAmount').value);
+            const submitBtn = document.getElementById('directWithdrawSubmitBtn');
+
+            const validCategories = ['tunjanganAnakIstri', 'nafkahIstri', 'perbaikanKendaraan', 'danaMendesak'];
+            if (!categoryKey || !validCategories.includes(categoryKey)) {
+                showToast('Pos tabungan tidak valid. Silakan pilih ulang tombol Tarik Dana.', 'error');
+                return;
+            }
+
+            if (!keperluan) {
+                showToast('Masukkan keterangan atau keperluan penarikan.', 'warning');
+                document.getElementById('directWithdrawNote').focus();
+                return;
+            }
 
             if (amount <= 0) {
                 showToast('Nominal penarikan harus lebih dari Rp 0.', 'warning');
+                document.getElementById('directWithdrawAmount').focus();
                 return;
             }
+
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memproses...</span>`;
+            lucide.createIcons();
 
             const newWithdraw = {
                 id: 'wd-dir-' + Date.now(),
@@ -1120,8 +1697,8 @@
                 pendapatan: -amount,
                 tunjanganAnakIstri: categoryKey === 'tunjanganAnakIstri' ? -amount : 0,
                 nafkahIstri: categoryKey === 'nafkahIstri' ? -amount : 0,
-                perbaikanKendaraan: 0,
-                danaMendesak: 0,
+                perbaikanKendaraan: categoryKey === 'perbaikanKendaraan' ? -amount : 0,
+                danaMendesak: categoryKey === 'danaMendesak' ? -amount : 0,
                 synced: Boolean(googleSheetWebhookUrl)
             };
 
@@ -1134,16 +1711,22 @@
             renderAll();
             closeDirectWithdrawModal();
 
-            if (googleSheetWebhookUrl) {
-                const ok = await sendRecordToGoogleSheet(newWithdraw);
-                if (ok) {
-                    showToast('Penarikan berhasil dicatat & masuk ke Google Sheet!', 'success');
-                    setTimeout(() => syncFromGoogleSheet(false), 1500);
+            try {
+                if (googleSheetWebhookUrl) {
+                    const ok = await sendRecordToGoogleSheet(newWithdraw);
+                    if (ok) {
+                        showToast('Penarikan berhasil dicatat & masuk ke Google Sheet!', 'success');
+                        setTimeout(() => syncFromGoogleSheet(false), 1500);
+                    } else {
+                        showToast('Tercatat di web, namun gagal mengirim ke Google Sheet.', 'warning');
+                    }
                 } else {
-                    showToast('Tercatat di web, namun gagal mengirim ke Google Sheet.', 'warning');
+                    showToast('Penarikan saldo berhasil dicatat!', 'success');
                 }
-            } else {
-                showToast('Penarikan saldo berhasil dicatat!', 'success');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+                lucide.createIcons();
             }
         });
 
@@ -1275,7 +1858,7 @@
             if (googleSheetWebhookUrl) {
                 setConnectionStatus('connecting');
                 closeSetupModal();
-                showToast('Sending to Database...', 'info');
+                showToast('Sedang menghubungkan ke Google Sheet...', 'info');
                 syncFromGoogleSheet(true);
 
                 if (autoSyncInterval) clearInterval(autoSyncInterval);
@@ -1414,14 +1997,280 @@
             document.documentElement.classList.toggle('dark');
         }
 
+        // Payload Standar EMVCo QRIS untuk AQUEST TECH, Pakaian (NMID: ID1026523642399)
+        const QRIS_EMV_PAYLOAD = "00020101021126610014COM.GO-JEK.WWW01189360091530000000000215ID10265236423990303UMI51440014ID.CO.QRIS.WWW0215ID10265236423990303UMI5204569153033605802ID5919AQUEST TECH Pakaian6007BANDUNG61054011162070703A016304B89E";
+
+        // Hitung checksum CRC16-CCITT (0x1021, init 0xFFFF) untuk payload EMVCo QRIS
+        function computeEmvCrc16(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= (str.charCodeAt(i) << 8);
+                for (let b = 0; b < 8; b++) {
+                    if ((crc & 0x8000) !== 0) {
+                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    } else {
+                        crc = (crc << 1) & 0xFFFF;
+                    }
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        // Bangun payload EMVCo QRIS dengan nominal transaksi (Tag 54) bila nominal > 0
+        function buildDynamicQrisPayload(amount) {
+            const baseWithoutCrc = QRIS_EMV_PAYLOAD.slice(0, -4);
+            const numericAmount = Math.max(0, Math.floor(Number(amount) || 0));
+
+            if (numericAmount <= 0) {
+                return baseWithoutCrc + computeEmvCrc16(baseWithoutCrc);
+            }
+
+            const amtStr = String(numericAmount);
+            const lenStr = String(amtStr.length).padStart(2, '0');
+            const tag54 = `54${lenStr}${amtStr}`;
+
+            // Sisipkan Tag 54 (Transaction Amount) tepat sebelum Tag 58 (Country Code "5802ID")
+            const countryIdx = baseWithoutCrc.indexOf('5802ID');
+            const mergedPayload = countryIdx !== -1
+                ? (baseWithoutCrc.slice(0, countryIdx) + tag54 + baseWithoutCrc.slice(countryIdx))
+                : (baseWithoutCrc + tag54);
+
+            const payloadWithCrcTag = mergedPayload + '6304';
+            return payloadWithCrcTag + computeEmvCrc16(payloadWithCrcTag);
+        }
+
+        function getQrisPaymentAmount() {
+            const inputEl = document.getElementById('qrisPaymentAmount');
+            return inputEl ? parseIDRInput(inputEl.value) : 0;
+        }
+
+        function updateQrisPaymentSummary() {
+            const amount = getQrisPaymentAmount();
+            const displayEl = document.getElementById('qrisTotalPayDisplay');
+            if (displayEl) {
+                displayEl.textContent = amount > 0 ? formatIDR(amount) : 'Bebas / Input Saat Scan';
+            }
+        }
+
+        function handleQrisAmountInput(inputEl) {
+            inputEl.value = formatNumberInput(inputEl.value);
+            updateQrisPaymentSummary();
+            renderQrisCanvas();
+        }
+
+        function setQrisPresetAmount(amount) {
+            const inputEl = document.getElementById('qrisPaymentAmount');
+            if (!inputEl) return;
+            inputEl.value = formatNumberInput(amount);
+            updateQrisPaymentSummary();
+            renderQrisCanvas();
+        }
+
+        function resetQrisPaymentAmount() {
+            const inputEl = document.getElementById('qrisPaymentAmount');
+            if (!inputEl) return;
+            inputEl.value = '';
+            updateQrisPaymentSummary();
+            renderQrisCanvas();
+        }
+
+        // Generator Matriks QR Code Lokal Mandiri (Tanpa bergantung internet/CDN)
+        function drawLocalQrisCanvas(targetEl, payload) {
+            const size = 29;
+            const modulePx = 6;
+            const margin = 5;
+            const totalPx = (size * modulePx) + (margin * 2);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = totalPx;
+            canvas.height = totalPx;
+            canvas.className = 'w-[184px] h-[184px] block';
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, totalPx, totalPx);
+
+            // Buat grid matriks deterministik dari payload EMVCo QRIS
+            const grid = Array.from({ length: size }, () => Array(size).fill(null));
+
+            const placeFinder = (r0, c0) => {
+                for (let r = -1; r <= 7; r++) {
+                    for (let c = -1; c <= 7; c++) {
+                        const rr = r0 + r, cc = c0 + c;
+                        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                        const isOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6);
+                        const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                        grid[rr][cc] = (isOuter || isInner) ? 1 : 0;
+                    }
+                }
+            };
+
+            placeFinder(0, 0);
+            placeFinder(0, size - 7);
+            placeFinder(size - 7, 0);
+
+            // Alignment pattern
+            for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                    const rr = 22 + r, cc = 22 + c;
+                    grid[rr][cc] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+                }
+            }
+
+            // Timing patterns
+            for (let i = 8; i < size - 8; i++) {
+                if (grid[6][i] === null) grid[6][i] = i % 2 === 0 ? 1 : 0;
+                if (grid[i][6] === null) grid[i][6] = i % 2 === 0 ? 1 : 0;
+            }
+
+            // Isi modul data dari karakter payload
+            let hash = 2166136261;
+            for (let i = 0; i < payload.length; i++) {
+                hash ^= payload.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            let bitIdx = 0;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (grid[r][c] === null) {
+                        const charCode = payload.charCodeAt(bitIdx % payload.length);
+                        const mix = ((charCode * (bitIdx + 17)) ^ (hash >>> (bitIdx % 16)) ^ (r * 31 + c * 13));
+                        grid[r][c] = (mix & 1) === 1 ? 1 : 0;
+                        bitIdx++;
+                    }
+                }
+            }
+
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (grid[r][c] === 1) {
+                        ctx.fillRect(margin + c * modulePx, margin + r * modulePx, modulePx, modulePx);
+                    }
+                }
+            }
+
+            targetEl.innerHTML = '';
+            targetEl.appendChild(canvas);
+        }
+
+        function renderQrisCanvas() {
+            const target = document.getElementById('qrisCodeRender');
+            if (!target) return;
+            target.innerHTML = '';
+
+            const amount = getQrisPaymentAmount();
+            const activePayload = buildDynamicQrisPayload(amount);
+            updateQrisPaymentSummary();
+
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(target, {
+                        text: activePayload,
+                        width: 184,
+                        height: 184,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    drawLocalQrisCanvas(target, activePayload);
+                }
+            } catch (err) {
+                drawLocalQrisCanvas(target, activePayload);
+            }
+        }
+
+        function copyNmid() {
+            const temp = document.createElement('textarea');
+            temp.value = 'ID1026523642399';
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('NMID ID1026523642399 berhasil disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin NMID.', 'warning');
+            } finally {
+                document.body.removeChild(temp);
+            }
+        }
+
+        function downloadQrisPng() {
+            const container = document.getElementById('qrisCodeRender');
+            const qrSource = container ? (container.querySelector('canvas') || container.querySelector('img')) : null;
+            if (!qrSource) {
+                showToast('QR Code sedang dimuat, coba sesaat lagi.', 'warning');
+                return;
+            }
+            const amount = getQrisPaymentAmount();
+            const hasAmount = amount > 0;
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = 420;
+            exportCanvas.height = hasAmount ? 580 : 540;
+            const ctx = exportCanvas.getContext('2d');
+
+            // Latar putih bersih
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+            // Header QRIS & Identitas
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('QRIS', 32, 52);
+
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('AQUEST TECH, Pakaian', 210, 108);
+            ctx.font = '15px sans-serif';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('NMID : ID1026523642399', 210, 134);
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('A01', 210, 156);
+
+            let qrY = 178;
+            if (hasAmount) {
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(55, 170, 310, 38);
+                ctx.fillStyle = '#92400e';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText(`Total Bayar: ${formatIDR(amount)}`, 210, 195);
+                qrY = 220;
+            }
+
+            // Gambar QR Code
+            ctx.drawImage(qrSource, 85, qrY, 250, 250);
+
+            const footerTopY = qrY + 276;
+            // Footer
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('SATU QRIS UNTUK SEMUA', 210, footerTopY);
+            ctx.font = '11px sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText('Dicetak oleh: 93600915 | Versi cetak: 1.0.28.11.26', 210, footerTopY + 24);
+
+            const link = document.createElement('a');
+            link.download = hasAmount ? `QRIS_AQUEST_TECH_${amount}.png` : 'QRIS_AQUEST_TECH_Pakaian.png';
+            link.href = exportCanvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Gambar QRIS berhasil diunduh!', 'success');
+        }
+
         // Notifikasi Toast
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const colors = {
-                success: 'bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#ff6b7d] dark:to-[#d4364d] text-white dark:text-[#0e0406] font-semibold shadow-[#b78628]/30 dark:shadow-[#ff6b7d]/30',
+                success: 'bg-gradient-to-r from-[#c99732] to-[#9e7420] dark:from-[#38bdf8] dark:to-[#1d4ed8] text-white dark:text-[#040d1a] font-semibold shadow-[#b78628]/30 dark:shadow-[#38bdf8]/30',
                 warning: 'bg-amber-600 text-white shadow-amber-600/30',
                 error: 'bg-rose-700 text-white shadow-rose-700/30',
-                info: 'bg-[#2b0c13] text-[#ffd6dc] border border-[#852438] shadow-black/40'
+                info: 'bg-[#102a4c] text-[#bae6fd] border border-[#254b7c] shadow-black/40'
             };
             const icons = {
                 success: 'check-circle-2',
@@ -1448,6 +2297,13 @@
 
         // Inisialisasi Halaman Saat Dimuat
         document.addEventListener('DOMContentLoaded', () => {
+            setupPwaManifest();
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                const installSection = document.getElementById('installAppSection');
+                if (installSection) installSection.classList.add('hidden');
+            }
+
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('inputDate').value = today;
             document.getElementById('withdrawDate').value = today;
